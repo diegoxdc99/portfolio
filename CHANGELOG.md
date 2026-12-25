@@ -1,3 +1,13 @@
+## [1.6.0](https://github.com/diegoxdc99/portfolio/compare/v1.5.0...v1.6.0) (2026-12-25)
+
+### Features
+
+* redesign portfolio with a pin wall and an engraved quick version ([#10](https://github.com/diegoxdc99/portfolio/issues/10)) ([af0e246](https://github.com/diegoxdc99/portfolio/commit/af0e246ff14161222b81680119e5b0f49f465585))
+
+### Continuous Integration
+
+* run releases on node 26 ([#11](https://github.com/diegoxdc99/portfolio/issues/11)) ([04836b8](https://github.com/diegoxdc99/portfolio/commit/04836b85f0acf8f26d063b22e8022eff02881b19))
+
 ## [1.5.0](https://github.com/diegoxdc99/portfolio/compare/v1.4.1...v1.5.0) (2026-03-15)
 
 ### Features
