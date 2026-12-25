@@ -13,7 +13,7 @@ export const copy = {
   nav: {
     label: { es: 'Principal', en: 'Main' },
     skip: { es: 'Saltar al contenido', en: 'Skip to content' },
-    project: { es: 'Proyecto', en: 'Project' },
+    project: { es: 'Proyectos', en: 'Projects' },
     experience: { es: 'Experiencia', en: 'Experience' },
     stack: { es: 'Stack', en: 'Stack' },
     contact: { es: 'Contacto', en: 'Contact' },
@@ -30,6 +30,7 @@ export const copy = {
     views: { es: 'vistas', en: 'views' },
     watch: { es: 'Ver en Instagram', en: 'Watch on Instagram' },
     channel: { es: 'Ver el canal', en: 'See the channel' },
+    code: { es: 'Ver el código en GitHub', en: 'See the code on GitHub' },
     how: { es: 'Cómo pasa de idea a video', en: 'From idea to video' },
   },
   experience: {
@@ -69,11 +70,13 @@ export const copy = {
   },
   cv: {
     back: { es: 'Volver al portafolio', en: 'Back to portfolio' },
-    print: { es: 'Guardar como PDF', en: 'Save as PDF' },
-    experience: { es: 'Experiencia', en: 'Experience' },
-    project: { es: 'Proyecto personal', en: 'Personal project' },
+    download: { es: 'Descargar PDF', en: 'Download PDF' },
+    experience: { es: 'Experiencia laboral', en: 'Work experience' },
+    projects: { es: 'Proyectos personales', en: 'Personal projects' },
     skills: { es: 'Habilidades', en: 'Skills' },
+    present: { es: 'Presente', en: 'Present' },
     education: { es: 'Formación', en: 'Education' },
+    languages: { es: 'Idiomas', en: 'Languages' },
   },
 } satisfies Record<string, Record<string, BilingualText>>
 

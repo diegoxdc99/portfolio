@@ -9,6 +9,9 @@ export const siteUrl = host.startsWith('http')
   ? host
   : `${host.startsWith('localhost') ? 'http' : 'https'}://${host}`
 
+/** File made by `pnpm cv` from the CV page. */
+export const cvFile = (lang: Language) => `/Diego-Meneses-CV-${lang.toUpperCase()}.pdf`
+
 export function buildMetadata(lang: Language, page: '' | '/cv' | '/quick'): Metadata {
   const title = page === '/cv' ? copy.meta.cvTitle[lang] : copy.meta.title[lang]
   const description = copy.meta.description[lang]

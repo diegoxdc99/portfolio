@@ -434,6 +434,45 @@
     }
   }
 
+  /* Two real screens of the app. The phone passes in front of the other one on scroll. */
+  .app-shots {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+
+  .app-shots img {
+    height: auto;
+    border: 1px solid #343941;
+    border-radius: 0.5rem;
+  }
+
+  .app-phone {
+    width: min(100%, 20rem);
+    margin-inline: auto;
+  }
+
+  .app-desktop {
+    display: none;
+  }
+
+  @media (width >= 48rem) {
+    .app-shots {
+      margin-block: 4rem 3rem;
+    }
+
+    .app-desktop {
+      display: block;
+      width: 84%;
+    }
+
+    .app-phone {
+      position: absolute;
+      right: 0;
+      bottom: -2rem;
+      width: 24%;
+    }
+  }
+
   /* ─── Stack ───────────────────────────────────────────────────────────── */
   .bands {
     --names: 7.5rem;
@@ -636,6 +675,16 @@
 
         .reel:nth-child(3n) {
           --rise: 1.5rem;
+        }
+
+        .app-shots {
+          view-timeline: --shots;
+        }
+
+        .app-phone {
+          --rise: 3rem;
+          animation: rise linear both;
+          animation-timeline: --shots;
         }
       }
     }

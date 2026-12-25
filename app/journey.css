@@ -99,14 +99,120 @@
   }
 
   /* Sections run under the nav, so links stop at their very top. */
-  .beat,
-  .journey #experience {
+  .beat {
     scroll-margin-top: calc(-1 * var(--nav-height));
   }
 
   .beat {
     position: relative;
+    min-height: calc((0.35 + var(--stay)) * 100svh);
     padding-inline: var(--gutter);
+  }
+
+  /* Each section starts where the previous text would begin to leave, so texts never scroll: they
+     change in place, together with the wall. Very short screens scroll as usual, their text may not fit. */
+  @media (scripting: enabled) and (height >= 30rem) {
+    .beat {
+      min-height: calc((1 + var(--stay)) * 100svh);
+      pointer-events: none;
+    }
+
+    .beat:not(:last-child) {
+      margin-bottom: -100svh;
+    }
+
+    .beat-text {
+      opacity: 0;
+      transition: opacity 140ms;
+    }
+
+    .beat[data-current="true"] .beat-text {
+      opacity: 1;
+      transition: opacity 320ms 120ms;
+    }
+
+    .beat[data-current="true"] .beat-text > * {
+      pointer-events: auto;
+    }
+  }
+
+  /* ─── Marks of the sections ───────────────────────────────────────────── */
+  .journey-rail {
+    position: fixed;
+    z-index: 15;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+  }
+
+  .journey-rail a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 1.625rem;
+    padding-inline: 1rem;
+    color: var(--ink);
+    font-size: 0.875rem;
+    text-shadow: 0 0 0.6em var(--shade), 0 0 0.2em var(--shade);
+  }
+
+  .journey-rail a::after {
+    content: "";
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.45;
+    scale: 0.5 1;
+    transform-origin: right;
+    transition:
+      scale 260ms var(--ease-out),
+      opacity 160ms;
+  }
+
+  .journey-rail a[aria-current]::after {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* Out of the link, so the hidden name does not cover the wall. */
+  .journey-rail span {
+    position: absolute;
+    right: 3rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+
+  .journey-rail a:hover span,
+  .journey-rail a:focus-visible span {
+    opacity: 1;
+  }
+
+  /* On touch screens the marks only show the progress: they are too small for a finger. */
+  @media (hover: none) {
+    .journey-rail {
+      pointer-events: none;
+    }
+
+    .journey-rail a {
+      height: 0.75rem;
+      padding-inline: 0.375rem;
+    }
+
+    .journey-rail a::after {
+      width: 0.75rem;
+    }
+
+    .journey-rail span {
+      display: none;
+    }
+  }
+
+  @media (height < 30rem) {
+    .journey-rail {
+      display: none;
+    }
   }
 
   .beat-text {
@@ -337,6 +443,13 @@
     .clip-help,
     .clip-list li:nth-child(n + 4),
     .role-points:has(+ .role-tech) li:nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  /* Its text is long, and would cover the wall on a small phone. */
+  @media (height < 45rem) and (orientation: portrait) {
+    #medschedule .role-tech {
       display: none;
     }
   }

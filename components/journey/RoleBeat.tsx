@@ -8,7 +8,7 @@ export default function RoleBeat({ role, lang }: { role: ExperienceItem; lang: L
   const end = role.end ? formatMonth(role.end, lang) : copy.experience.present[lang]
 
   return (
-    <Beat scene={role.id} labelledBy={`${titleId} ${titleId}-position`} screens={1.45}>
+    <Beat id={`job-${role.id}`} scene={role.id} labelledBy={`${titleId} ${titleId}-position`} stay={0.7}>
       <h3 id={titleId} className="beat-title">
         {role.company}
       </h3>

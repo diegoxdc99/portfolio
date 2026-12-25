@@ -28,8 +28,6 @@ export interface ExperienceItem {
   end: string | null
   highlights: Highlight[]
   tech: string[]
-  /** Month to count experience from when `start` has only a year. */
-  countFrom?: string
   /** Symbol of the business. Roles without one only appear in the CV. */
   emblem?: Emblem
 }
@@ -69,15 +67,23 @@ export interface ProjectStep {
   text: BilingualText
 }
 
-export interface Project {
+export interface ProjectSummary {
   name: string
-  tagline: BilingualText
-  description: BilingualText
-  status: BilingualText
   href: string
+  description: BilingualText
   tech: string[]
+}
+
+export interface Project extends ProjectSummary {
+  tagline: BilingualText
+  status: BilingualText
   clips: ProjectClip[]
   steps: ProjectStep[]
+}
+
+/** Its screenshots are in public/medschedule, made by scripts/medschedule-shots.mjs. */
+export interface OpenSourceProject extends ProjectSummary {
+  shotAlt: BilingualText
 }
 
 export interface Practice {
@@ -93,6 +99,7 @@ export interface PortfolioData {
     headline: BilingualText
     pitch: BilingualText
     location: string
+    website: string
     timeZone: string
     avatarUrl: string
     /** The same photo enlarged by a model. Only for effects: it made up small details, like the glasses. */
@@ -101,12 +108,14 @@ export interface PortfolioData {
     avatarDepthUrl: string
   }
   /** Quick facts for someone with ten seconds to decide. */
-  facts: { label: BilingualText; value: BilingualText }[]
+  facts: { id: string; label: BilingualText; value: BilingualText }[]
   summary: BilingualText
   project: Project
+  openSource: OpenSourceProject
   practices: Practice[]
   experience: ExperienceItem[]
   techStack: TechCategory[]
   education: Education[]
+  languages: BilingualText
   social: SocialLink[]
 }

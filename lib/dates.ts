@@ -24,6 +24,11 @@ export function formatMonth(value: string, lang: Language): string {
   return `${name.replace('.', '')} ${year}`
 }
 
+/** "2024-07" becomes "07/2024", the form that hiring systems read best. A year alone stays as it is. */
+export function formatNumericMonth(value: string): string {
+  return value.split('-').reverse().join('/')
+}
+
 /** Number of months since year 0. A year without a month counts from January, or to December. */
 function toMonths(value: string | null, edge: 'start' | 'end'): number {
   if (!value) {
@@ -38,7 +43,7 @@ function toMonths(value: string | null, edge: 'start' | 'end'): number {
 /** First and last month of the given roles. */
 export function monthRange(roles: ExperienceItem[]): { start: number; end: number } {
   return {
-    start: Math.min(...roles.map((role) => toMonths(role.countFrom ?? role.start, 'start'))),
+    start: Math.min(...roles.map((role) => toMonths(role.start, 'start'))),
     end: Math.max(...roles.map((role) => toMonths(role.end, 'end'))),
   }
 }
@@ -48,7 +53,7 @@ export function monthsCovered(roles: ExperienceItem[]): number {
   const months = new Set<number>()
   for (const role of roles) {
     const end = toMonths(role.end, 'end')
-    for (let month = toMonths(role.countFrom ?? role.start, 'start'); month <= end; month++) months.add(month)
+    for (let month = toMonths(role.start, 'start'); month <= end; month++) months.add(month)
   }
   return months.size
 }

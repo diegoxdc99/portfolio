@@ -11,6 +11,7 @@ export const portfolio: PortfolioData = {
       en: 'I design and build cloud microservices with Node.js and NestJS. Today I work on billing and subscriptions for a large-scale streaming service.',
     },
     location: 'Colombia',
+    website: 'https://diegomeneses.dev',
     timeZone: 'America/Bogota',
     avatarUrl: '/avatar.jpg',
     avatarLargeUrl: '/avatar.webp',
@@ -19,23 +20,32 @@ export const portfolio: PortfolioData = {
 
   facts: [
     {
+      id: 'now',
       label: { es: 'Ahora', en: 'Now' },
-      value: { es: 'Desarrollador Node.js sénior en Globant', en: 'Senior Node.js developer at Globant' },
+      value: { es: 'Ingeniero backend sénior en Globant', en: 'Senior backend engineer at Globant' },
     },
     {
+      id: 'experience',
       label: { es: 'Experiencia', en: 'Experience' },
       value: { es: 'Más de 10 años desarrollando software', en: 'More than 10 years building software' },
     },
     {
+      id: 'focus',
       label: { es: 'Especialidad', en: 'Focus' },
       value: { es: 'Pagos, suscripciones y microservicios', en: 'Payments, subscriptions and microservices' },
     },
-    { label: { es: 'Stack', en: 'Stack' }, value: { es: 'Node.js, NestJS, TypeScript', en: 'Node.js, NestJS, TypeScript' } },
     {
+      id: 'stack',
+      label: { es: 'Stack', en: 'Stack' },
+      value: { es: 'Node.js, NestJS, TypeScript', en: 'Node.js, NestJS, TypeScript' },
+    },
+    {
+      id: 'cloud',
       label: { es: 'Nube', en: 'Cloud' },
       value: { es: 'Google Cloud, AWS y Docker', en: 'Google Cloud, AWS and Docker' },
     },
     {
+      id: 'education',
       label: { es: 'Formación', en: 'Education' },
       value: { es: 'Ingeniería Informática, con honores', en: 'Computer Engineering, with honors' },
     },
@@ -49,8 +59,8 @@ export const portfolio: PortfolioData = {
       en: 'An animation studio made of code',
     },
     description: {
-      es: 'Es mi proyecto personal: un canal que explica cómo funcionan las cosas de la casa, con videos que produce mi propio software. El sistema se encarga de las voces, la física, la animación 3D, el sonido y los subtítulos. Empezó en noviembre de 2026 y uno de sus videos ya suma 2,9 millones de vistas.',
-      en: 'It is my personal project: a channel that explains how household things work, with videos produced by my own software. The system handles voices, physics, 3D animation, sound and captions. It started in November 2026 and one of its videos already has 2.9 million views.',
+      es: 'Es un proyecto personal: un canal que explica cómo funcionan las cosas de la casa, con videos que produce mi propio software. El sistema se encarga de las voces, la física, la animación 3D, el sonido y los subtítulos. Empezó en noviembre de 2026 y uno de sus videos ya suma 2,9 millones de vistas.',
+      en: 'It is a personal project: a channel that explains how household things work, with videos produced by my own software. The system handles voices, physics, 3D animation, sound and captions. It started in November 2026 and one of its videos already has 2.9 million views.',
     },
     status: { es: 'En desarrollo, código privado', en: 'In progress, private code' },
     tech: ['Python', 'JavaScript', 'three.js', 'Rapier', 'FFmpeg', 'Playwright', 'ElevenLabs', 'Whisper'],
@@ -132,10 +142,24 @@ export const portfolio: PortfolioData = {
     ],
   },
 
+  openSource: {
+    name: 'MedSchedule',
+    href: 'https://github.com/diegoxdc99/MedSchedule',
+    description: {
+      es: 'Aplicación web de código abierto para organizar la toma de medicamentos. Reúne varios tratamientos en un solo horario, muestra primero la próxima dosis, registra las que ya se tomaron y exporta todo a PDF o al calendario. Los datos no salen del navegador. Exige un 95 % de cobertura de líneas en sus pruebas y se publica como imagen de Docker.',
+      en: 'An open source web app to organize medication. It brings several treatments into one schedule, shows the next dose first, tracks the ones already taken and exports everything to PDF or to a calendar. The data never leaves the browser. Its tests require 95% line coverage and it is published as a Docker image.',
+    },
+    shotAlt: {
+      es: 'MedSchedule con tres medicamentos, la próxima dosis y las dosis del día',
+      en: 'MedSchedule with three medications, the next dose and the doses of the day',
+    },
+    tech: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Zustand', 'Vitest', 'Docker', 'GitHub Actions'],
+  },
+
   practices: [
     {
       id: 'tests',
-      title: { es: '100 % de cobertura', en: '100% coverage' },
+      title: { es: '100 % de cobertura', en: '100% coverage' },
       text: {
         es: 'Es la regla en los servicios de cobro que mantengo, con Jest y Vitest.',
         en: 'That is the rule in the billing services I maintain, with Jest and Vitest.',
@@ -226,9 +250,8 @@ export const portfolio: PortfolioData = {
         es: 'Plataforma para orquestar asistentes virtuales en AWS.',
         en: 'A platform to orchestrate virtual assistants on AWS.',
       },
-      start: '2018',
-      countFrom: '2018-05',
-      end: '2019',
+      start: '2018-05',
+      end: '2019-11',
       highlights: [
         {
           text: {
@@ -342,7 +365,7 @@ export const portfolio: PortfolioData = {
     {
       id: 'globant-sr',
       company: 'Globant',
-      position: { es: 'Desarrollador Node.js sénior', en: 'Senior Node.js developer' },
+      position: { es: 'Ingeniero backend sénior (Node.js)', en: 'Senior backend engineer (Node.js)' },
       description: {
         es: 'La monetización de un servicio de streaming de gran escala.',
         en: 'Monetization for a large-scale streaming service.',
@@ -370,7 +393,7 @@ export const portfolio: PortfolioData = {
         },
         {
           text: {
-            es: 'Evolución de los servicios de cobro, con 100 % de cobertura de pruebas como regla.',
+            es: 'Evolución de los servicios de cobro, con 100 % de cobertura de pruebas como regla.',
             en: 'Ongoing work on the billing services, with 100% test coverage as the rule.',
           },
         },
@@ -415,6 +438,8 @@ export const portfolio: PortfolioData = {
       },
     },
   ],
+
+  languages: { es: 'Español nativo, inglés intermedio', en: 'Native Spanish, intermediate English' },
 
   social: [
     {

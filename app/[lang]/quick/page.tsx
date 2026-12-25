@@ -4,6 +4,7 @@ import Contact from '@/components/contact/Contact'
 import Experience from '@/components/experience/Experience'
 import Hero from '@/components/hero/Hero'
 import Practice from '@/components/practice/Practice'
+import OpenSource from '@/components/project/OpenSource'
 import Project from '@/components/project/Project'
 import Navbar from '@/components/shared/Navbar'
 import Stack from '@/components/stack/Stack'
@@ -30,6 +31,7 @@ export default async function QuickPage({ params }: PageProps<'/[lang]/quick'>) 
         <Hero lang={lang} />
         <Experience lang={lang} />
         <Project lang={lang} />
+        <OpenSource lang={lang} />
         <Stack lang={lang} />
         <Practice lang={lang} />
         <Contact lang={lang} />
