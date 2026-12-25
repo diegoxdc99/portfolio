@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/diegoxdc99/portfolio/compare/v1.6.0...v1.7.0) (2026-12-25)
+
+### Features
+
+* add medschedule, a new cv and a calmer scroll ([#12](https://github.com/diegoxdc99/portfolio/issues/12)) ([ff8c832](https://github.com/diegoxdc99/portfolio/commit/ff8c83233d31f994b546ad7f173f31932bc16aae))
+
 ## [1.6.0](https://github.com/diegoxdc99/portfolio/compare/v1.5.0...v1.6.0) (2026-12-25)
 
 ### Features
