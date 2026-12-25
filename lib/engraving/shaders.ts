@@ -19,14 +19,18 @@ out float vHalf;
 out float vTone;
 out float vAlpha;
 
+vec4 reliefAt(vec2 point) {
+  vec2 uv = (point - uPhoto.xy) / uPhoto.z;
+  bool isPhoto = all(greaterThan(uv, vec2(0.004))) && all(lessThan(uv, vec2(0.996)));
+  return isPhoto ? texture(uRelief, uv) : vec4(0.0);
+}
+
 void main() {
   float side = float(gl_VertexID % 2) * 2.0 - 1.0;
   float along = float(gl_VertexID / 2) / float(uSegments);
   vec2 at = vec2(along * uSize.x, (float(gl_InstanceID) - 6.0) * uSpacing);
 
-  vec2 uv = (at - uPhoto.xy) / uPhoto.z;
-  bool isPhoto = all(greaterThan(uv, vec2(0.004))) && all(lessThan(uv, vec2(0.996)));
-  vec4 relief = isPhoto ? texture(uRelief, uv) : vec4(0.0);
+  float height = reliefAt(at).g;
 
   // Each line rises a moment after the one below it.
   float order = clamp(at.y / uSize.y, 0.0, 1.0);
@@ -36,20 +40,23 @@ void main() {
   float swell = sin(at.x * 0.0052 + uTime * 0.32 + at.y * 0.011)
               + sin(at.x * 0.0117 - uTime * 0.21 + at.y * 0.0043) * 0.6
               + sin(at.x * 0.0021 + at.y * 0.017 - uTime * 0.17) * 0.8;
-  float calm = 1.0 - relief.b;
-  float ground = swell * 3.2 * calm * (1.0 - relief.a * 0.8);
 
   vec2 away = (at - uPointer.xy) / 150.0;
   float touch = exp(-dot(away, away)) * uPointer.z;
 
-  float height = relief.g * rise;
-  float lift = height * uPhoto.z * 0.03 * (1.0 + uDepart * 5.0);
-  vec2 place = at;
-  place.x += (height - 0.35 * relief.b) * uTilt.x * uPhoto.z * 0.05;
-  place.y += ground - lift - touch * 13.0;
-  place.y += (height - 0.35 * relief.b) * uTilt.y * uPhoto.z * 0.035;
+  // The line bends over the relief, and takes the light of the place where it ends
+  // up. That keeps every feature exactly where the photo has it.
+  height *= rise;
+  vec2 place = at - vec2(0.0, height * uPhoto.z * 0.034);
+  vec4 relief = reliefAt(place);
+  place.y += swell * 3.2 * (1.0 - relief.b) * (1.0 - relief.a * 0.8) - touch * 13.0;
 
-  float tone = pow(relief.r, 1.45) * rise;
+  // Turning the head and leaving the page do move the features, by their real depth.
+  float depth = (height - 0.5) * relief.b;
+  place += depth * uTilt * uPhoto.z * vec2(0.034, 0.02);
+  place.y -= height * uPhoto.z * 0.15 * uDepart;
+
+  float tone = pow(relief.r, 1.35) * rise;
   float halo = relief.a * rise;
   float person = relief.b * rise;
   float ink = mix(0.1 + halo * 0.36, 0.05 + tone * 0.86, person);

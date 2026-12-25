@@ -95,6 +95,8 @@ export interface PortfolioData {
     location: string
     timeZone: string
     avatarUrl: string
+    /** Depth map of the same photo, white is near. */
+    avatarDepthUrl: string
   }
   /** Quick facts for someone with ten seconds to decide. */
   facts: { label: BilingualText; value: BilingualText }[]

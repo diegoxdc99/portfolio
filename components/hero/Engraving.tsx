@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '@/lib/motion'
 type State = 'waiting' | 'engraved' | 'photo'
 
 /** The portrait drawn with lines. The photo stays for browsers that cannot draw it. */
-export default function Engraving({ src, alt }: { src: string; alt: string }) {
+export default function Engraving({ src, depthSrc, alt }: { src: string; depthSrc: string; alt: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const photo = useRef<HTMLImageElement>(null)
   const [state, setState] = useState<State>('waiting')
@@ -17,11 +17,12 @@ export default function Engraving({ src, alt }: { src: string; alt: string }) {
     return mountEngraving({
       canvas: canvas.current,
       photo: photo.current,
+      depthSrc,
       isCalm: prefersReducedMotion(),
       onReady: () => setState('engraved'),
       onFail: () => setState('photo'),
     })
-  }, [])
+  }, [depthSrc])
 
   return (
     <div className="engraving" data-state={state}>

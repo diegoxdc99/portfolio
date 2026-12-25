@@ -59,7 +59,9 @@ lib/
 ### The quick version
 
 - The idea is a banknote engraving, because Diego works with payments. Lines are the only ornament. Nothing simulates an app or sends fake requests.
-- `lib/engraving` draws the portrait with one set of lines. `relief.ts` turns the photo into light, height and halo; the shader builds each line from its index, so there is no geometry to send. It stops off screen, and without WebGL the photo is shown.
+- `lib/engraving` draws the portrait with one set of lines. `relief.ts` turns the photo and its depth map into light, height and halo; the shader builds each line from its index, so there is no geometry to send. It stops off screen, and without WebGL the photo is shown.
+- Lines bend by real depth, but take the light of the place where they end up, so the face keeps its features. Do not move features by invented heights: the face stops looking like him.
+- `public/avatar-depth.webp` belongs to `avatar.jpg`. To change the photo, run MoGe 2 on it and on the head crop, then `scripts/portrait-depth.py`.
 - Each job has a seal with one petal per month, drawn on the server by `Rosette.tsx`. Its layers turn against each other on scroll.
 - Parallax lives at the end of `quick.css`. It needs no JavaScript, and browsers without support show the final state.
 - Use `overflow: clip`, not `hidden`, around scroll-driven animations: `hidden` creates a scroller and freezes them.

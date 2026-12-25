@@ -12,7 +12,7 @@ export default function Hero({ lang }: { lang: Language }) {
 
   return (
     <section id="home" aria-labelledby="hero-title" className="quick-hero">
-      <Engraving src={basics.avatarUrl} alt={t.photo} />
+      <Engraving src={basics.avatarUrl} depthSrc={basics.avatarDepthUrl} alt={t.photo} />
       <div className="quick-intro">
         <h1 id="hero-title">
           <span className="quick-name">{basics.shortName}</span>

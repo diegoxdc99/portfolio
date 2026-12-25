@@ -37,6 +37,7 @@ export class Engraving {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     photo: HTMLImageElement,
+    depth: HTMLImageElement,
     private readonly isCalm: boolean,
   ) {
     const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' })
@@ -50,7 +51,7 @@ export class Engraving {
     gl.useProgram(program)
     this.at = Object.fromEntries(UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)])) as typeof this.at
 
-    const { data, size } = carveRelief(photo)
+    const { data, size } = carveRelief(photo, depth)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
     for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR)
@@ -74,8 +75,9 @@ export class Engraving {
     const left = isWide ? width * 0.71 - side * 0.52 : width * 0.52 - side * 0.52
     // The head clears the menu, and on tall screens the body still reaches the bottom.
     const top = isWide ? Math.max(84 - side * 0.075, height - side * 0.985) : height * 0.03
-    const spacing = Math.max(3.4, Math.min(5.2, side / 205))
-    this.segments = Math.ceil(width / 3)
+    // Sharp screens can hold finer lines, which small faces need.
+    const spacing = Math.max(ratio > 1.5 ? 2.2 : 3.2, Math.min(4.3, side / 245))
+    this.segments = Math.ceil(width / 3.5)
     this.lines = Math.ceil(height / spacing) + 26
 
     gl.uniform2f(at.uSize, width, height)
