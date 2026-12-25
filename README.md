@@ -1,44 +1,36 @@
-# Diego Meneses — Portfolio
+# Diego Meneses, portfolio
 
-Personal portfolio / resume site for Diego Alberto Meneses Tamayo, Senior Backend Engineer. Built with Next.js and deployed as a static-ish site — not a product, not a SaaS, just a dev's CV on the web.
+Portfolio and CV of Diego Meneses, senior backend engineer. The main page is a wall of tens of thousands of 3D pins with real physics. It forms his portrait, charges a purchase only once, shows a symbol of the business behind each job, plays his videos and shows his years with each technology. It reacts to the pointer.
+
+`/es/quick` and `/en/quick` are a lighter version of the same content for someone in a hurry, engraved like a banknote: the portrait is made of lines, and each job has a seal with one petal per month. `/es/cv` and `/en/cv` are the printable CV.
 
 ## Stack
 
-- **Next.js 16** (App Router, TypeScript)
+- **Next.js 16** (App Router, static pages, TypeScript)
 - **Tailwind CSS v4**
-- **Framer Motion v12** — section/card animations
-- **GSAP 3 + ScrollTrigger** — scroll-driven SVG animations
-- **shadcn/ui** — base UI components
-- **React Hook Form + Zod** — contact form validation
-- **Space Grotesk** via `next/font/google`
+- **three.js** for the wall, loaded on demand
+- **WebGL 2** without libraries for the engraved portrait
+- **CSS scroll-driven animations** for parallax
 
-## Structure
-
-All personal content lives in one place: [`data/portfolio.ts`](./data/portfolio.ts). Everything is bilingual (EN/ES) via `BilingualText` fields and a `LanguageProvider` context.
-
-```
-app/            ← layout, page, globals.css
-components/
-  sections/     ← Hero, Experience, Skills, Contact
-  shared/       ← Navbar, Footer
-  ui/           ← shadcn (don't touch)
-data/
-  portfolio.ts  ← all content here
-providers/      ← LanguageProvider (EN/ES toggle)
-hooks/          ← useLanguage, useScrollSpy, useGsapContext
-lib/
-  gsap.ts       ← single GSAP registration point
-```
-
-## Local dev
+## Local development
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). It redirects to `/es` or `/en` depending on the browser.
 
-## Customizing content
+Set `NEXT_PUBLIC_SITE_URL` to the public domain so canonical links and the share image use it. On Vercel the production domain is detected automatically.
 
-Edit `data/portfolio.ts` — basics, experience, skills, social links. All strings use `{ en: string; es: string }` so both languages stay in sync.
+## Editing content
+
+| What | Where |
+| --- | --- |
+| Quick facts, project, experience, skills, links | `data/portfolio.ts` |
+| Interface text | `data/copy.ts` |
+| Text of the main page | `data/journey.ts` |
+| Project clips and covers (published reels only) | `public/project/` |
+| Image for social networks | `public/og-wall.jpg` |
+
+Every text has an `es` and an `en` version. The CV at `/es/cv` and `/en/cv` uses the same data and is ready to print or save as PDF.

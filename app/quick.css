@@ -1,0 +1,695 @@
+/* The quick version: a page engraved like a banknote. Lines are the only ornament. */
+@layer components {
+  body:has(.quick) {
+    --color-page: #0f1012;
+    --steel: #8d96a2;
+  }
+
+  /* "clip" and not "hidden": a hidden box would become the scroller of the animations inside. */
+  .quick {
+    position: relative;
+    overflow-x: clip;
+    outline: none;
+  }
+
+  .site-nav {
+    position: fixed;
+    z-index: 50;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--nav-height);
+    padding-inline: var(--gutter);
+    font-size: 0.9375rem;
+  }
+
+  /* Text that scrolls under the nav fades out instead of colliding with it. */
+  /* Same height on both sides, so every text shares a line. */
+  .site-nav .nav-link {
+    padding-top: 3px;
+  }
+
+  .site-nav::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(var(--color-page) 55%, transparent);
+    pointer-events: none;
+  }
+
+  .site-nav > * {
+    white-space: nowrap;
+  }
+
+  @media (width < 23rem) {
+    .site-nav {
+      font-size: 0.8125rem;
+    }
+
+    .site-nav nav {
+      gap: 0.75rem;
+    }
+  }
+
+  /* ─── Shared ──────────────────────────────────────────────────────────── */
+  .quick-section {
+    padding: clamp(5rem, 9vw, 9rem) var(--gutter) 0;
+  }
+
+  .quick-head {
+    display: grid;
+    gap: 1.25rem 3rem;
+    align-items: end;
+    color: var(--color-soft);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+
+  .quick-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6vw, 6rem);
+    font-stretch: 85%;
+    font-weight: 620;
+    line-height: 0.95;
+    letter-spacing: -0.028em;
+    color: var(--color-light);
+  }
+
+  .quick-head p {
+    max-width: 38rem;
+    text-wrap: pretty;
+  }
+
+  @media (width >= 64rem) {
+    .quick-head {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* ─── First screen ────────────────────────────────────────────────────── */
+  .quick-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + 1rem) var(--gutter) 1.75rem;
+  }
+
+  .engraving {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: clip;
+  }
+
+  .engraving canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .engraving img {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: auto;
+    height: 58%;
+    opacity: 0;
+    translate: -50%;
+    filter: grayscale(1) contrast(1.15) brightness(0.62);
+    mask: radial-gradient(closest-side, black 55%, transparent);
+  }
+
+  .engraving[data-state="photo"] img {
+    opacity: 1;
+  }
+
+  .engraving[data-state="photo"] canvas {
+    display: none;
+  }
+
+  .quick-intro {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 36rem;
+    margin-block: auto;
+  }
+
+  /* Narrow screens: the portrait on top, the text below. */
+  @media (width < 64rem) and (orientation: portrait) {
+    .quick-intro {
+      margin-bottom: 0;
+      padding-top: 46svh;
+    }
+  }
+
+  .quick-name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 9.4vw, 10.5rem);
+    font-stretch: 85%;
+    font-weight: 650;
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+
+  .quick-role {
+    display: block;
+    margin-top: 1rem;
+    font-size: clamp(1.2rem, 1.8vw, 1.75rem);
+    font-weight: 500;
+  }
+
+  .quick-pitch {
+    max-width: 31rem;
+    color: var(--color-soft);
+    font-size: clamp(1rem, 1.2vw, 1.2rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .quick-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1.1rem 1.75rem;
+    margin-top: 2.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .quick-facts dt {
+    color: var(--color-muted);
+  }
+
+  .quick-facts dd {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  @media (width >= 64rem) {
+    .engraving img {
+      left: 71%;
+      height: 100%;
+    }
+
+    /* The facts sit on the page itself, so the portrait ends above them. */
+    .engraving {
+      bottom: 6.75rem;
+    }
+
+    .quick-facts {
+      min-height: 4rem;
+      margin-top: 0;
+    }
+  }
+
+  /* ─── Experience ──────────────────────────────────────────────────────── */
+  .role-list {
+    margin-top: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .role-entry {
+    position: relative;
+    display: grid;
+    gap: 1rem 3rem;
+    padding-block: 2.25rem;
+  }
+
+  .role-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 3.2vw, 3.1rem);
+    font-stretch: 85%;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .role-position {
+    margin-top: 0.6rem;
+    font-weight: 500;
+  }
+
+  .role-dates {
+    color: var(--color-muted);
+  }
+
+  .role-entry[data-current="true"] .role-dates {
+    color: var(--color-signal);
+  }
+
+  .role-work {
+    max-width: 38rem;
+    line-height: 1.55;
+  }
+
+  .role-summary {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .role-work ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--color-soft);
+  }
+
+  .role-tools {
+    margin-top: 0.9rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
+
+  .rosette {
+    --ink: var(--steel);
+    position: relative;
+    width: 15rem;
+    aspect-ratio: 1;
+  }
+
+  .role-entry[data-current="true"] .rosette {
+    --ink: var(--color-signal);
+  }
+
+  .rosette-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.7;
+    transition: transform 1.4s var(--ease-out);
+  }
+
+  .role-entry:hover .rosette-crown {
+    transform: rotate(24deg);
+  }
+
+  .role-entry:hover .rosette-core {
+    transform: rotate(-40deg);
+  }
+
+  .rosette-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .rosette-label span {
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  @media (width < 64rem) {
+    .rosette {
+      position: absolute;
+      z-index: -1;
+      top: 0.5rem;
+      right: -4.5rem;
+      opacity: 0.5;
+    }
+
+    .rosette-label {
+      display: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .role-entry {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) clamp(17rem, 25vw, 25rem);
+      align-items: center;
+      padding-block: 0.75rem;
+    }
+
+    .role-entry > :not(.rosette) {
+      align-self: start;
+      padding-top: 2.75rem;
+    }
+
+    .rosette {
+      width: 100%;
+    }
+  }
+
+  /* ─── Project ─────────────────────────────────────────────────────────── */
+  .reels {
+    display: flex;
+    gap: 0.75rem;
+    margin: 2.5rem calc(-1 * var(--gutter)) 0;
+    padding-inline: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+  }
+
+  /* Positioned, so its hidden label scrolls with it and does not widen the page. */
+  .reel {
+    position: relative;
+    flex: 0 0 56vw;
+    scroll-snap-align: start;
+  }
+
+  .reel a {
+    display: block;
+    line-height: 1.4;
+  }
+
+  .reel a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .reel-frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 9 / 16;
+  }
+
+  .reel-title {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: 500;
+  }
+
+  .reel-views {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (hover: hover) {
+    .reel .loop-media {
+      transition: filter 500ms;
+    }
+
+    .reel:not([data-active="true"]) .loop-media {
+      filter: grayscale(1) brightness(0.78);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(0.75rem, 1.4vw, 1.5rem);
+      padding-block: 4.5rem;
+      margin-top: 0;
+      overflow: visible;
+    }
+  }
+
+  .project-how {
+    margin-top: 2.5rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .project-steps {
+    display: grid;
+    gap: 1.5rem 2rem;
+    margin-top: 1.25rem;
+    line-height: 1.5;
+  }
+
+  @media (width >= 40rem) {
+    .project-steps {
+      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    }
+  }
+
+  /* ─── Stack ───────────────────────────────────────────────────────────── */
+  .bands {
+    --names: 7.5rem;
+    --times: 4rem;
+    margin-top: 3rem;
+  }
+
+  .band-years {
+    position: relative;
+    height: 1.75rem;
+    margin-inline: var(--names) var(--times);
+    color: var(--color-muted);
+    font-size: 0.875rem;
+  }
+
+  .band-years span {
+    position: absolute;
+    translate: -50%;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: var(--names) 1fr var(--times);
+    align-items: center;
+    height: 2.6rem;
+  }
+
+  .band-name {
+    font-weight: 500;
+  }
+
+  .band-time {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    text-align: right;
+  }
+
+  .band-track {
+    position: relative;
+    height: 1.4rem;
+  }
+
+  .band-track span {
+    position: absolute;
+    inset: 0 calc((1 - var(--to)) * 100%) 0 calc(var(--from) * 100%);
+    background: repeating-linear-gradient(#565d67 0 1px, transparent 1px 4px);
+  }
+
+  .band[data-current="true"] .band-track span {
+    background: repeating-linear-gradient(var(--color-light) 0 2px, transparent 2px 4px);
+  }
+
+  .band-others {
+    margin-top: 1.75rem;
+    color: var(--color-soft);
+  }
+
+  @media (width >= 64rem) {
+    .bands {
+      --names: 14rem;
+      --times: 6rem;
+    }
+
+    .band {
+      height: 3rem;
+    }
+
+    .band-name {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* ─── Practice ────────────────────────────────────────────────────────── */
+  .practice-list {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-top: 2.5rem;
+    color: var(--color-soft);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  .practice-list h3 {
+    margin-bottom: 0.4rem;
+    color: var(--color-light);
+    font-size: 1.375rem;
+    font-weight: 500;
+  }
+
+  @media (width >= 64rem) {
+    .practice-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ─── Contact ─────────────────────────────────────────────────────────── */
+  .quick .contact-title {
+    color: var(--color-light);
+  }
+
+  .quick-contact {
+    padding: clamp(5rem, 9vw, 9rem) var(--gutter) 4rem;
+  }
+
+  .guilloche {
+    position: relative;
+    height: clamp(9rem, 19vw, 20rem);
+    margin: 0 calc(-1 * var(--gutter)) 3.5rem;
+    overflow: clip;
+  }
+
+  .guilloche svg {
+    position: absolute;
+    top: 0;
+    left: -10%;
+    width: 120%;
+    height: 100%;
+    fill: none;
+    stroke: var(--steel);
+    stroke-width: 0.9;
+  }
+
+  .guilloche .band-back {
+    stroke: var(--color-light);
+    stroke-width: 0.6;
+  }
+
+  /* ─── Parallax ────────────────────────────────────────────────────────── */
+  /* Tied to the scroll by the browser itself, without JavaScript. Where it is
+     not supported everything stays in its final place. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .engraving canvas {
+        animation: drift-hero linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100svh;
+      }
+
+      .rosette-crown,
+      .rosette-core {
+        animation: turn linear both;
+        animation-timeline: view();
+        will-change: rotate;
+      }
+
+      .rosette-crown {
+        --turn: 38deg;
+      }
+
+      .rosette-core {
+        --turn: -64deg;
+      }
+
+      .rosette {
+        view-timeline: --seal;
+      }
+
+      .rosette-layer {
+        animation-timeline: --seal;
+      }
+
+      .band-track span {
+        animation: engrave linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 20%;
+      }
+
+      .guilloche {
+        view-timeline: --border;
+      }
+
+      .guilloche svg {
+        animation: slide linear both;
+        animation-timeline: --border;
+        will-change: translate;
+      }
+
+      .band-front {
+        --slide: 7%;
+      }
+
+      .band-back {
+        --slide: -7%;
+      }
+
+      @media (width >= 48rem) {
+        .reels {
+          view-timeline: --reels;
+        }
+
+        .reel {
+          --rise: 4rem;
+          animation: rise linear both;
+          animation-timeline: --reels;
+        }
+
+        .reel:nth-child(even) {
+          --rise: -4rem;
+        }
+
+        .reel:nth-child(3n) {
+          --rise: 1.5rem;
+        }
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .role-entry:hover .rosette-layer {
+      transform: none;
+    }
+  }
+}
+
+@keyframes drift-hero {
+  to {
+    translate: 0 22%;
+  }
+}
+
+@keyframes turn {
+  from {
+    rotate: calc(-1 * var(--turn));
+  }
+
+  to {
+    rotate: var(--turn);
+  }
+}
+
+@keyframes engrave {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: calc(-1 * var(--slide));
+  }
+
+  to {
+    translate: var(--slide);
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 var(--rise);
+  }
+
+  to {
+    translate: 0 calc(-1 * var(--rise));
+  }
+}

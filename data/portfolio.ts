@@ -1,404 +1,428 @@
-import type { PortfolioData } from "@/types";
+import type { PortfolioData } from '@/types'
 
+/** Personal content. Experience goes from oldest to newest. */
 export const portfolio: PortfolioData = {
-  // ─── Basics ─────────────────────────────────────────────────────────────────
   basics: {
-    name: "Diego Alberto Meneses Tamayo",
-    shortName: "Diego Meneses",
-    headline: {
-      en: "Backend Engineer",
-      es: "Ingeniero Backend",
+    name: 'Diego Alberto Meneses Tamayo',
+    shortName: 'Diego Meneses',
+    headline: { es: 'Ingeniero backend sénior', en: 'Senior backend engineer' },
+    pitch: {
+      es: 'Diseño y construyo microservicios en la nube con Node.js y NestJS. Hoy trabajo en los cobros y las suscripciones de un servicio de streaming de gran escala.',
+      en: 'I design and build cloud microservices with Node.js and NestJS. Today I work on billing and subscriptions for a large-scale streaming service.',
     },
-    subheadline: {
-      en: "I design and build scalable backend systems using Node.js, NestJS and cloud infrastructure.",
-      es: "Diseño y construyo sistemas backend escalables con Node.js, NestJS e infraestructura cloud.",
-    },
-    location: "Colombia",
-    avatarUrl: "/avatar.jpg",
+    location: 'Colombia',
+    timeZone: 'America/Bogota',
+    avatarUrl: '/avatar.jpg',
+    avatarLargeUrl: '/avatar.webp',
+    avatarDepthUrl: '/avatar-depth.webp',
   },
 
-  // ─── Summary ────────────────────────────────────────────────────────────────
+  facts: [
+    {
+      label: { es: 'Ahora', en: 'Now' },
+      value: { es: 'Desarrollador Node.js sénior en Globant', en: 'Senior Node.js developer at Globant' },
+    },
+    {
+      label: { es: 'Experiencia', en: 'Experience' },
+      value: { es: 'Más de 10 años desarrollando software', en: 'More than 10 years building software' },
+    },
+    {
+      label: { es: 'Especialidad', en: 'Focus' },
+      value: { es: 'Pagos, suscripciones y microservicios', en: 'Payments, subscriptions and microservices' },
+    },
+    { label: { es: 'Stack', en: 'Stack' }, value: { es: 'Node.js, NestJS, TypeScript', en: 'Node.js, NestJS, TypeScript' } },
+    {
+      label: { es: 'Nube', en: 'Cloud' },
+      value: { es: 'Google Cloud, AWS y Docker', en: 'Google Cloud, AWS and Docker' },
+    },
+    {
+      label: { es: 'Formación', en: 'Education' },
+      value: { es: 'Ingeniería Informática, con honores', en: 'Computer Engineering, with honors' },
+    },
+  ],
+
+  project: {
+    name: 'DespieceTech',
+    href: 'https://www.instagram.com/despiecetech/',
+    tagline: {
+      es: 'Un estudio de animación hecho con código',
+      en: 'An animation studio made of code',
+    },
+    description: {
+      es: 'Es mi proyecto personal: un canal que explica cómo funcionan las cosas de la casa, con videos que produce mi propio software. El sistema se encarga de las voces, la física, la animación 3D, el sonido y los subtítulos. Empezó en noviembre de 2026 y uno de sus videos ya suma 2,9 millones de vistas.',
+      en: 'It is my personal project: a channel that explains how household things work, with videos produced by my own software. The system handles voices, physics, 3D animation, sound and captions. It started in November 2026 and one of its videos already has 2.9 million views.',
+    },
+    status: { es: 'En desarrollo, código privado', en: 'In progress, private code' },
+    tech: ['Python', 'JavaScript', 'three.js', 'Rapier', 'FFmpeg', 'Playwright', 'ElevenLabs', 'Whisper'],
+    // Published reels only. Views read from the profile on 2026-12-23.
+    clips: [
+      {
+        id: 'outlet',
+        title: { es: 'La tercera pata del enchufe', en: 'The third prong of a plug' },
+        href: 'https://www.instagram.com/despiecetech/reel/DgETASiiE7n/',
+        views: 2_900_000,
+      },
+      {
+        id: 'gas',
+        title: { es: 'La pipeta acostada', en: 'The gas cylinder on its side' },
+        href: 'https://www.instagram.com/despiecetech/reel/DhRSnglARww/',
+        views: 82_600,
+      },
+      {
+        id: 'tape',
+        title: { es: 'La punta floja del metro', en: 'The loose tape measure tip' },
+        href: 'https://www.instagram.com/despiecetech/reel/DhJQKrsv3p-/',
+        views: 68_800,
+      },
+      {
+        id: 'bit',
+        title: { es: 'La punta de impacto', en: 'The impact driver bit' },
+        href: 'https://www.instagram.com/despiecetech/reel/DhLV65HpCC1/',
+        views: 11_700,
+      },
+      {
+        id: 'phone',
+        title: { es: 'La pantalla rayada', en: 'The scratched phone screen' },
+        href: 'https://www.instagram.com/despiecetech/reel/DhPAwx1tWuV/',
+        views: 7_279,
+      },
+      {
+        id: 'lights',
+        title: { es: 'Las luces enredadas', en: 'The tangled string lights' },
+        href: 'https://www.instagram.com/despiecetech/reel/DhQrjLhxK5-/',
+        views: 2_543,
+      },
+    ],
+    steps: [
+      {
+        title: { es: 'Idea y guion', en: 'Idea and script' },
+        text: {
+          es: 'Un banco de ideas filtra los temas y cada dato se verifica antes de escribir.',
+          en: 'An idea pool screens the topics and every claim is checked before writing.',
+        },
+      },
+      {
+        title: { es: 'Voces', en: 'Voices' },
+        text: {
+          es: 'Genera varias tomas y el reconocimiento de voz ayuda a elegir la mejor.',
+          en: 'It generates several takes and speech recognition helps pick the best one.',
+        },
+      },
+      {
+        title: { es: 'Física', en: 'Physics' },
+        text: {
+          es: 'Simula caídas y golpes. Cada contacto mueve la cámara y ubica su sonido.',
+          en: 'It simulates falls and hits. Every contact moves the camera and places its sound.',
+        },
+      },
+      {
+        title: { es: 'Render', en: 'Render' },
+        text: {
+          es: 'three.js dibuja cada cuadro. Un borrador de 50 segundos sale en unos 20.',
+          en: 'three.js draws every frame. A 50-second draft takes about 20 seconds.',
+        },
+      },
+      {
+        title: { es: 'Control', en: 'Control' },
+        text: {
+          es: 'Más de 170 pruebas automáticas, costos por episodio y aprobación humana.',
+          en: 'More than 170 automated tests, costs per episode and human approval.',
+        },
+      },
+    ],
+  },
+
+  practices: [
+    {
+      id: 'tests',
+      title: { es: '100 % de cobertura', en: '100% coverage' },
+      text: {
+        es: 'Es la regla en los servicios de cobro que mantengo, con Jest y Vitest.',
+        en: 'That is the rule in the billing services I maintain, with Jest and Vitest.',
+      },
+    },
+    {
+      id: 'mentoring',
+      title: { es: 'También enseño', en: 'I also teach' },
+      text: {
+        es: 'Fui entrenador interno de Node.js en Wolox y auxiliar de docencia en la universidad.',
+        en: 'I was an internal Node.js trainer at Wolox and a teaching assistant at university.',
+      },
+    },
+    {
+      id: 'observability',
+      title: { es: 'Observabilidad con IA', en: 'Observability with AI' },
+      text: {
+        es: 'Desarrollo herramientas que usan IA para entender qué pasa en producción.',
+        en: 'I build tools that use AI to understand what is going on in production.',
+      },
+    },
+  ],
+
   summary: {
-    en: "10+ years building production systems. Expert in Node.js, NestJS, and cloud architecture (AWS/GCP) with hybrid persistence (PostgreSQL/MongoDB/Redis). Focused on scalable microservices, technical mentoring, and AI-powered observability.",
-    es: "Más de 10 años construyendo sistemas en producción. Experto en Node.js, NestJS y arquitectura cloud (AWS/GCP) con persistencia híbrida (PostgreSQL/MongoDB/Redis). Enfocado en microservicios escalables, mentoría técnica y observabilidad potenciada por IA.",
+    es: 'Más de 10 años desarrollando software. Desde 2018 diseño y construyo backend en la nube (AWS y GCP) con Node.js y, desde 2019, con NestJS, sobre PostgreSQL, MongoDB y Redis. También desarrollo herramientas de observabilidad apoyadas en IA y soy referente técnico en mis equipos: escribo código sólido y acompaño a otras personas a hacerlo.',
+    en: 'More than 10 years building software. Since 2018 I have designed and built cloud backends (AWS and GCP) with Node.js and, since 2019, with NestJS, on PostgreSQL, MongoDB and Redis. I also build AI-assisted observability tools and act as a technical reference on my teams: I write solid code and help others do the same.',
   },
 
-  // ─── Navigation ─────────────────────────────────────────────────────────────
-  nav: [
-    { label: { en: "Home", es: "Inicio" }, href: "#home" },
-    { label: { en: "Experience", es: "Experiencia" }, href: "#experience" },
-    { label: { en: "Stack", es: "Stack" }, href: "#stack" },
-    { label: { en: "Principles", es: "Principios" }, href: "#principles" },
-    { label: { en: "Contact", es: "Contacto" }, href: "#contact" },
-  ],
-
-  // ─── Tech Badges (Hero) ─────────────────────────────────────────────────────
-  techBadges: [
-    {
-      id: "nodejs",
-      name: "Node.js",
-      hoverColor: "hover:border-green-500/30",
-      iconColor: "group-hover:text-green-500",
-    },
-    {
-      id: "nestjs",
-      name: "NestJS",
-      hoverColor: "hover:border-red-500/30",
-      iconColor: "group-hover:text-red-500",
-    },
-    {
-      id: "typescript",
-      name: "TypeScript",
-      hoverColor: "hover:border-blue-400/30",
-      iconColor: "group-hover:text-blue-400",
-    },
-    {
-      id: "databases",
-      name: "PostgreSQL",
-      hoverColor: "hover:border-cyan-400/30",
-      iconColor: "group-hover:text-cyan-400",
-    },
-    {
-      id: "redis",
-      name: "Redis",
-      hoverColor: "hover:border-red-400/30",
-      iconColor: "group-hover:text-red-400",
-    },
-    {
-      id: "cloud",
-      name: "AWS / GCP",
-      hoverColor: "hover:border-amber-400/30",
-      iconColor: "group-hover:text-amber-400",
-    },
-  ],
-
-  // ─── Floating Cards (Hero) ──────────────────────────────────────────────────
-  floatingCards: [
-    {
-      id: "cloud",
-      category: { en: "Cloud", es: "Cloud" },
-      value: "GCP / AWS",
-      position: "top-right",
-      accentClass: "text-blue-400 group-hover:border-blue-400/50",
-    },
-    {
-      id: "database",
-      category: { en: "Data", es: "Datos" },
-      value: "Postgres / Mongo",
-      position: "bottom-right",
-      accentClass: "text-purple-400 group-hover:border-purple-400/50",
-    },
-    {
-      id: "security",
-      category: { en: "Security", es: "Seguridad" },
-      value: "JWT",
-      position: "bottom-left",
-      accentClass: "text-red-400 group-hover:border-red-400/50",
-    },
-    {
-      id: "devops",
-      category: { en: "DevOps", es: "DevOps" },
-      value: "Docker",
-      position: "top-left",
-      accentClass: "text-emerald-400 group-hover:border-emerald-400/50",
-    },
-  ],
-
-  // ─── Experience ─────────────────────────────────────────────────────────────
   experience: [
     {
-      id: "globant-sr",
-      company: "Globant",
-      position: {
-        en: "Sr. Node.js Developer",
-        es: "Desarrollador Node.js Sr.",
-      },
+      id: 'politecnico',
+      company: 'Politécnico Colombiano Jaime Isaza Cadavid',
+      position: { es: 'Auxiliar de docencia', en: 'Teaching assistant' },
       description: {
-        en: "Monetization platform for a major streaming service.",
-        es: "Plataforma de monetización para un servicio de streaming de gran escala.",
+        es: 'Tutoría de la asignatura Ingeniería de Requisitos.',
+        en: 'Tutoring for the Requirements Engineering course.',
       },
-      date: "Jul 2024 – Present",
-      current: true,
+      start: '2015-08',
+      end: '2015-12',
       highlights: [
         {
-          en: "Designed greenfield microservices architecture on GCP with NestJS for the monetization ecosystem.",
-          es: "Arquitectura de microservicios greenfield en GCP con NestJS para el ecosistema de monetización.",
-        },
-        {
-          en: "Built loyalty system: points program with accumulation and redemption for subscriptions.",
-          es: "Sistema de fidelización: programa de puntos con acumulación y redención para suscripciones.",
-        },
-        {
-          en: "Built Add-ons microservice to orchestrate third-party streaming platform access.",
-          es: "Microservicio de Add-ons para orquestar acceso a plataformas de streaming de terceros.",
-        },
-        {
-          en: "Maintained payment core (Recurly) with strict 100% test coverage (Jest/Vitest).",
-          es: "Mantenimiento del core de pagos (Recurly) con estándar de 100% cobertura de pruebas (Jest/Vitest).",
+          text: {
+            es: 'Acompañé a estudiantes y colaboré en la planificación de clases y el material didáctico.',
+            en: 'Supported students and helped plan classes and teaching material.',
+          },
         },
       ],
-      tech: [
-        "NestJS",
-        "TypeScript",
-        "GCP",
-        "Recurly",
-        "Jest",
-        "Vitest",
-        "Microservices",
-      ],
+      tech: [],
     },
     {
-      id: "globant-ssr",
-      company: "Globant",
-      position: {
-        en: "Semi-Senior Node.js Developer",
-        es: "Desarrollador Node.js Semi-Senior",
-      },
+      id: 'ilimitada',
+      company: 'ilimitada',
+      position: { es: 'Analista programador', en: 'Programmer analyst' },
       description: {
-        en: "Billing and subscription management services for a streaming platform.",
-        es: "Servicios de facturación y gestión de suscripciones para una plataforma de streaming.",
+        es: 'Aplicaciones de escritorio para recursos humanos.',
+        en: 'Desktop applications for human resources.',
       },
-      date: "Mar 2022 – Jul 2024",
-      current: false,
+      start: '2016-05',
+      end: '2018-04',
       highlights: [
         {
-          en: "Developed microservices for the monetization ecosystem: billing and subscription management.",
-          es: "Desarrollo de microservicios para el ecosistema de monetización: facturación y gestión de suscripciones.",
+          text: {
+            es: 'Lideré la estrategia técnica y el desarrollo de las aplicaciones de recursos humanos.',
+            en: 'Led the technical strategy and development of the HR applications.',
+          },
         },
         {
-          en: "Maintained and improved backend services, advancing toward senior engineering practices.",
-          es: "Mantenimiento y mejora de servicios backend, avanzando hacia prácticas de ingeniería senior.",
+          text: {
+            es: 'Llevé el ciclo de vida completo del software interno, de la idea al mantenimiento.',
+            en: 'Owned the full lifecycle of internal software, from idea to maintenance.',
+          },
+        },
+        {
+          text: {
+            es: 'Por mi cuenta estudié y practiqué JavaScript y desarrollo web para pasar a tecnologías más modernas.',
+            en: 'On my own, studied and practiced JavaScript and web development to move to more modern technologies.',
+          },
         },
       ],
-      tech: ["NestJS", "TypeScript", "Node.js", "GCP", "Jest"],
+      tech: [],
+      emblem: 'people',
     },
     {
-      id: "wolox",
-      company: "Wolox (Accenture)",
-      position: {
-        en: "Software Developer",
-        es: "Desarrollador de Software",
-      },
+      id: 'pragma',
+      company: 'Pragma',
+      position: { es: 'Desarrollador de software', en: 'Software developer' },
       description: {
-        en: "FinTech digital wallet and enterprise automotive platform.",
-        es: "Billetera digital FinTech y plataforma automotriz enterprise.",
+        es: 'Plataforma para orquestar asistentes virtuales en AWS.',
+        en: 'A platform to orchestrate virtual assistants on AWS.',
       },
-      date: "Feb 2021 – Apr 2022",
-      current: false,
+      start: '2018',
+      countFrom: '2018-05',
+      end: '2019',
       highlights: [
         {
-          en: "Built backend for a digital wallet in Argentina with multi-bank integrations.",
-          es: "Backend de billetera digital en Argentina con integraciones multi-banco.",
+          text: {
+            es: 'Desarrollé los servicios que orquestan y administran los asistentes sobre infraestructura escalable.',
+            en: 'Built the services that orchestrate and manage the assistants on scalable infrastructure.',
+          },
         },
         {
-          en: "Built vehicle buy/sell platform with bidirectional Salesforce integration for inventory and CRM sync.",
-          es: "Plataforma de compra/venta de vehículos con integración bidireccional de Salesforce.",
-        },
-        {
-          en: "Internal Node.js Trainer: standardized TypeScript, Jest practices, and Docker/AWS architectures.",
-          es: "Entrenador interno de Node.js: estandarizó TypeScript, prácticas de Jest y arquitecturas Docker/AWS.",
+          text: {
+            es: 'Construí el panel de administración en Angular, con configuración y reportes.',
+            en: 'Built the Angular admin panel, with configuration and reports.',
+          },
         },
       ],
-      tech: [
-        "Node.js",
-        "TypeScript",
-        "GraphQL",
-        "Express",
-        "Docker",
-        "AWS",
-        "Salesforce",
-        "Jest",
-      ],
+      tech: ['Node.js', 'AWS', 'Serverless', 'Microservices', 'MongoDB', 'SQL', 'Angular', 'JavaScript'],
+      emblem: 'chat',
     },
     {
-      id: "sophos",
-      company: "Sophos Solutions",
-      position: {
-        en: "System Analyst",
-        es: "Analista de Sistemas",
-      },
+      id: 'sophos',
+      company: 'Sophos Solutions',
+      position: { es: 'Analista de sistemas', en: 'System analyst' },
       description: {
-        en: "Business analytics platform with Elasticsearch-powered metrics.",
-        es: "Plataforma de analítica de negocio con métricas impulsadas por Elasticsearch.",
+        es: 'Analítica de negocio sobre un clúster de Elasticsearch.',
+        en: 'Business analytics on top of an Elasticsearch cluster.',
       },
-      date: "Nov 2019 – Feb 2021",
-      current: false,
+      start: '2019-11',
+      end: '2021-02',
       highlights: [
         {
-          en: "Backend services interacting with Elasticsearch cluster to extract and expose business metrics.",
-          es: "Servicios backend interactuando con clúster de Elasticsearch para extraer y exponer métricas de negocio.",
+          text: {
+            es: 'Servicios en Node.js que consultan el clúster y exponen las métricas del negocio.',
+            en: 'Node.js services that query the cluster and expose business metrics.',
+          },
         },
         {
-          en: "Implemented security layer: account control, authentication, and user management.",
-          es: "Capa de seguridad: control de cuentas, autenticación y gestión de usuarios.",
+          text: {
+            es: 'Control de cuentas, autenticación y gestión de usuarios.',
+            en: 'Account control, authentication and user management.',
+          },
+        },
+        {
+          text: {
+            es: 'La interfaz en Angular para leer esa información con claridad.',
+            en: 'The Angular interface that makes that information easy to read.',
+          },
         },
       ],
-      tech: ["Node.js", "Elasticsearch", "Angular", "TypeScript"],
+      tech: ['Node.js', 'NestJS', 'TypeScript', 'AWS', 'Serverless', 'Microservices', 'MongoDB', 'Elasticsearch', 'Angular'],
+      emblem: 'bars',
     },
     {
-      id: "pragma",
-      company: "PRAGMA S.A.",
-      position: {
-        en: "Software Developer",
-        es: "Desarrollador de Software",
-      },
+      id: 'wolox',
+      company: 'Wolox (Accenture)',
+      position: { es: 'Desarrollador de software', en: 'Software developer' },
       description: {
-        en: "Virtual assistant (chatbot) orchestration platform on AWS.",
-        es: "Plataforma de orquestación de asistentes virtuales (chatbots) en AWS.",
+        es: 'Una billetera digital en Argentina y una plataforma de compra y venta de vehículos.',
+        en: 'A digital wallet in Argentina and a platform to buy and sell vehicles.',
       },
-      date: "2018 – 2019",
-      current: false,
+      start: '2021-02',
+      end: '2022-04',
       highlights: [
         {
-          en: "Backend services for orchestrating and managing virtual assistants on scalable AWS infrastructure.",
-          es: "Servicios backend para orquestar y gestionar asistentes virtuales en infraestructura AWS escalable.",
+          text: {
+            es: 'Backend de la billetera, integrado con varios bancos y cuidando la consistencia de cada transacción.',
+            en: 'Wallet backend, integrated with several banks and careful with the consistency of every transaction.',
+          },
         },
         {
-          en: "Built admin panel with Angular: configuration and reporting features.",
-          es: "Panel administrativo con Angular: funcionalidades de configuración y reportes.",
+          text: {
+            es: 'Sincronización de inventario y clientes con Salesforce, en ambos sentidos.',
+            en: 'Two-way sync of inventory and customers with Salesforce.',
+          },
+        },
+        {
+          text: {
+            es: 'Entrenador interno de Node.js: TypeScript, pruebas con Jest y arquitecturas con Docker y AWS.',
+            en: 'Internal Node.js trainer: TypeScript, testing with Jest, and Docker and AWS architectures.',
+          },
         },
       ],
-      tech: ["Node.js", "AWS", "Angular", "JavaScript"],
+      tech: ['Node.js', 'NestJS', 'TypeScript', 'GraphQL', 'Express', 'MongoDB', 'SQL', 'PostgreSQL', 'Docker', 'AWS', 'Serverless', 'Microservices', 'Salesforce', 'Jest'],
+      emblem: 'card',
     },
     {
-      id: "ilimitada",
-      company: "ilimitada S.A.S.",
-      position: {
-        en: "Programmer Analyst",
-        es: "Analista Programador",
-      },
+      id: 'globant-ssr',
+      company: 'Globant',
+      position: { es: 'Desarrollador Node.js semisénior', en: 'Semi-senior Node.js developer' },
       description: {
-        en: "Corporate HR application ecosystem.",
-        es: "Ecosistema de aplicaciones corporativas de RRHH.",
+        es: 'Facturación y suscripciones para una plataforma de streaming.',
+        en: 'Billing and subscriptions for a streaming platform.',
       },
-      date: "May 2016 – Apr 2018",
-      current: false,
+      start: '2022-03',
+      end: '2024-07',
       highlights: [
         {
-          en: "Led technical strategy and development of the HR application ecosystem.",
-          es: "Lideré la estrategia técnica y desarrollo del ecosistema de aplicaciones de RRHH.",
+          text: {
+            es: 'Microservicios de facturación y gestión de suscripciones.',
+            en: 'Microservices for billing and subscription management.',
+          },
         },
         {
-          en: "Managed full software lifecycle for corporate in-house solutions.",
-          es: "Gestión del ciclo de vida completo de soluciones de software corporativas.",
+          text: {
+            es: 'Mantenimiento y mejora continua de los servicios existentes.',
+            en: 'Maintenance and steady improvement of the existing services.',
+          },
         },
       ],
-      tech: ["JavaScript", "HTML/CSS", "SQL", "Node.js"],
+      tech: ['NestJS', 'TypeScript', 'Node.js', 'MongoDB', 'GCP', 'Serverless', 'Jest', 'Microservices'],
+      emblem: 'calendar',
     },
     {
-      id: "politecnico",
-      company: "Politécnico Colombiano Jaime Isaza Cadavid",
-      position: {
-        en: "Teaching Assistant",
-        es: "Auxiliar de Docencia",
-      },
+      id: 'globant-sr',
+      company: 'Globant',
+      position: { es: 'Desarrollador Node.js sénior', en: 'Senior Node.js developer' },
       description: {
-        en: "Requirements Engineering academic program.",
-        es: "Programa académico de Ingeniería de Requisitos.",
+        es: 'La monetización de un servicio de streaming de gran escala.',
+        en: 'Monetization for a large-scale streaming service.',
       },
-      date: "Aug 2015 – Dec 2015",
-      current: false,
+      start: '2024-07',
+      end: null,
       highlights: [
         {
-          en: "Academic tutoring in Requirements Engineering and software design.",
-          es: "Tutoría académica en Ingeniería de Requisitos y diseño de software.",
+          text: {
+            es: 'Diseño y desarrollo desde cero de nuevos microservicios en NestJS, desplegados en Google Cloud.',
+            en: 'Design and development of new NestJS microservices from scratch, deployed on Google Cloud.',
+          },
+        },
+        {
+          text: {
+            es: 'Funcionalidades nuevas para el pago y la gestión de suscripciones.',
+            en: 'New features to pay for and manage subscriptions.',
+          },
+        },
+        {
+          text: {
+            es: 'Integraciones con servicios de terceros.',
+            en: 'Integrations with third-party services.',
+          },
+        },
+        {
+          text: {
+            es: 'Evolución de los servicios de cobro, con 100 % de cobertura de pruebas como regla.',
+            en: 'Ongoing work on the billing services, with 100% test coverage as the rule.',
+          },
         },
       ],
-      tech: ["Requirements Engineering", "UML", "Software Design"],
+      tech: ['NestJS', 'TypeScript', 'Node.js', 'MongoDB', 'Redis', 'GCP', 'Serverless', 'Jest', 'Vitest', 'Microservices'],
+      emblem: 'play',
     },
   ],
 
-  // ─── Tech Stack ─────────────────────────────────────────────────────────────
   techStack: [
     {
-      id: "backend",
-      name: { en: "Backend", es: "Backend" },
-      keywords: ["Node.js", "NestJS", "TypeScript", "Express", "GraphQL"],
+      id: 'backend',
+      name: { es: 'Backend', en: 'Backend' },
+      keywords: ['Node.js', 'TypeScript', 'NestJS', 'Express', 'GraphQL', 'Microservices'],
     },
     {
-      id: "infrastructure",
-      name: { en: "Infrastructure", es: "Infraestructura" },
-      keywords: ["AWS", "GCP", "Docker", "CI/CD", "Serverless"],
+      id: 'cloud',
+      name: { es: 'Nube y entrega', en: 'Cloud and delivery' },
+      keywords: ['GCP', 'AWS', 'Docker', 'Serverless', 'CI/CD'],
     },
     {
-      id: "databases",
-      name: { en: "Databases", es: "Bases de Datos" },
-      keywords: ["PostgreSQL", "MongoDB", "Redis", "Elasticsearch"],
+      id: 'data',
+      name: { es: 'Datos', en: 'Data' },
+      keywords: ['MongoDB', 'SQL', 'PostgreSQL', 'Redis', 'Elasticsearch'],
     },
     {
-      id: "tools",
-      name: { en: "Tools & Practices", es: "Herramientas y Prácticas" },
-      keywords: ["Jest", "Vitest", "Git", "Agile / Scrum", "Microservices"],
+      id: 'quality',
+      name: { es: 'Pruebas e integraciones', en: 'Testing and integrations' },
+      keywords: ['Jest', 'Vitest', 'Salesforce'],
     },
   ],
 
-  // ─── Engineering Principles ─────────────────────────────────────────────────
-  principles: [
+  education: [
     {
-      id: "scale",
-      title: {
-        en: "Build Systems That Scale",
-        es: "Construir Sistemas Que Escalen",
+      institution: 'Politécnico Colombiano Jaime Isaza Cadavid',
+      degree: { es: 'Ingeniería Informática', en: 'Computer Engineering' },
+      start: '2010',
+      end: '2015',
+      note: {
+        es: 'Graduado con honores, mejor promedio de la promoción.',
+        en: 'Graduated with honors, highest grade average of the class.',
       },
-      description: {
-        en: "Design for growth from day one.",
-        es: "Diseñar para el crecimiento desde el día uno.",
-      },
-      icon: "trending-up",
-    },
-    {
-      id: "simplicity",
-      title: {
-        en: "Simplicity Over Complexity",
-        es: "Simplicidad Sobre Complejidad",
-      },
-      description: {
-        en: "The best code is the code you don't write.",
-        es: "El mejor código es el que no necesitas escribir.",
-      },
-      icon: "minimize",
-    },
-    {
-      id: "observability",
-      title: {
-        en: "Observability First",
-        es: "Observabilidad Primero",
-      },
-      description: {
-        en: "If you can't measure it, you can't improve it.",
-        es: "Si no puedes medirlo, no puedes mejorarlo.",
-      },
-      icon: "activity",
-    },
-    {
-      id: "automation",
-      title: {
-        en: "Automate Repetitive Work",
-        es: "Automatizar Trabajo Repetitivo",
-      },
-      description: {
-        en: "Focus engineering time on what matters.",
-        es: "Enfocar el tiempo de ingeniería en lo que importa.",
-      },
-      icon: "zap",
     },
   ],
 
-  // ─── Social Links ────────────────────────────────────────────────────────────
   social: [
     {
-      id: "linkedin",
-      network: "LinkedIn",
-      username: "diegomenesest",
-      href: "https://www.linkedin.com/in/diegomenesest/",
-      icon: "linkedin",
+      id: 'linkedin',
+      network: 'LinkedIn',
+      username: 'diegomenesest',
+      href: 'https://www.linkedin.com/in/diegomenesest/',
     },
-    {
-      id: "github",
-      network: "GitHub",
-      username: "diegoxdc99",
-      href: "https://github.com/diegoxdc99",
-      icon: "github",
-    },
+    { id: 'github', network: 'GitHub', username: 'diegoxdc99', href: 'https://github.com/diegoxdc99' },
   ],
-};
+}
