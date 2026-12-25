@@ -51,6 +51,8 @@ lib/
 - A scene in `lib/wall/scenes/` paints two tiny canvases, one pixel per pin: `shape` (red is height, green is amber light, blue is self-light) and `color`. Coordinates go from -1 to 1, so scenes do not depend on the number of pins.
 - `field.ts` runs the physics on the CPU: a spring per pin plus a shared ripple. `pins.ts` holds the geometry and shaders. `wall.ts` owns camera, lights, pointer and quality.
 - Scenes may implement `hover` and `hit` to react to the pointer, and `tags` for labels.
+- The portrait takes its height from the same depth map as the quick version, and the camera looks at it almost straight. More pan or height stretches the face.
+- Narrow screens use more rows (`NARROW_DETAIL`), because their face is only a few pins wide.
 - The display font draws a barred zero, so big zeros on the wall use the letter O.
 - Jobs use a generic symbol (`scenes/emblems.ts`). Never draw services, connections or vendors of a client or employer.
 - Text over the wall uses `--ink` or `--ink-soft`, both close to white. Mid grays are hard to read on it.
@@ -61,7 +63,7 @@ lib/
 - The idea is a banknote engraving, because Diego works with payments. Lines are the only ornament. Nothing simulates an app or sends fake requests.
 - `lib/engraving` draws the portrait with one set of lines. `relief.ts` turns the photo and its depth map into light, height and halo; the shader builds each line from its index, so there is no geometry to send. It stops off screen, and without WebGL the photo is shown.
 - Lines bend by real depth, but take the light of the place where they end up, so the face keeps its features. Do not move features by invented heights: the face stops looking like him.
-- `public/avatar-depth.webp` belongs to `avatar.jpg`. To change the photo, run MoGe 2 on it and on the head crop, then `scripts/portrait-depth.py`.
+- `public/avatar.jpg` is the real photo (400 px, the only copy). `avatar.webp` is the same photo enlarged with SeedVR2 3B, the head apart from the rest, and it is only for effects: the model changed the glasses a little. `avatar-depth.webp` belongs to it. To change the photo, run MoGe 2 on it and on the head crop, then `scripts/portrait-depth.py`.
 - Each job has a seal with one petal per month, drawn on the server by `Rosette.tsx`. Its layers turn against each other on scroll.
 - Parallax lives at the end of `quick.css`. It needs no JavaScript, and browsers without support show the final state.
 - Use `overflow: clip`, not `hidden`, around scroll-driven animations: `hidden` creates a scroller and freezes them.

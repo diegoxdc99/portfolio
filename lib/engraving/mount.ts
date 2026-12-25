@@ -1,8 +1,9 @@
+import { loadImage } from '@/lib/image'
 import { Engraving } from './engraving'
 
 interface MountOptions {
   canvas: HTMLCanvasElement
-  photo: HTMLImageElement
+  photoSrc: string
   depthSrc: string
   isCalm: boolean
   onReady: () => void
@@ -11,7 +12,7 @@ interface MountOptions {
 }
 
 /** Connects the engraving to its size, the pointer and its visibility. */
-export function mountEngraving({ canvas, photo, depthSrc, isCalm, onReady, onFail }: MountOptions): () => void {
+export function mountEngraving({ canvas, photoSrc, depthSrc, isCalm, onReady, onFail }: MountOptions): () => void {
   const cleanup = new AbortController()
   const { signal } = cleanup
   let engraving: Engraving | null = null
@@ -29,9 +30,7 @@ export function mountEngraving({ canvas, photo, depthSrc, isCalm, onReady, onFai
   }
 
   async function load() {
-    const depth = new Image()
-    depth.src = depthSrc
-    await Promise.all([photo.decode(), depth.decode()])
+    const [photo, depth] = await Promise.all([photoSrc, depthSrc].map(loadImage))
     if (signal.aborted) return
     engraving = new Engraving(canvas, photo, depth, isCalm)
     sizes.observe(canvas)

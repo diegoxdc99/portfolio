@@ -1,4 +1,5 @@
-import { createVideo, loadImage } from '../media'
+import { loadImage } from '@/lib/image'
+import { createVideo } from '../media'
 import { WALL } from '../palette'
 import type { Stage } from '../stage'
 import type { Pose, Scene } from '../types'

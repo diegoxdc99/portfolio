@@ -1,17 +1,15 @@
 import { distanceInside, findBackground } from '@/lib/silhouette'
-import { loadImage } from '../media'
+import { loadImage } from '@/lib/image'
 import { WALL } from '../palette'
 import type { Layout, Stage } from '../stage'
 import type { Mood, Pose, Scene } from '../types'
 
-/** Part of the photo that fills the picture, as fractions of its size. */
-const CROP = { x: 0.225, y: 0.07, size: 0.68 }
-/** Head and folded arms, in picture units: closer to the viewer than the rest. */
-const BUMPS = [
-  { x: -0.13, y: -0.3, rx: 0.36, ry: 0.55, lift: 0.34 },
-  { x: -0.17, y: -0.24, rx: 0.1, ry: 0.16, lift: 0.16 },
-  { x: 0.02, y: 1.12, rx: 0.85, ry: 0.36, lift: 0.26 },
-]
+/** Part of the photo that fills the picture, as fractions of its size. Narrow screens have fewer pins, so the face gets closer. */
+const CROPS = { wide: { x: 0.25, y: 0.07, size: 0.63 }, narrow: { x: 0.235, y: 0.075, size: 0.55 } }
+/** Light of its own, so shadows between pins do not hide the features. */
+const SELF_LIGHT = 34
+/** Extra contrast for small features, like the eyes. */
+const SHARPNESS = 0.45
 
 const BACKLIGHT = '#c4cbd3'
 
@@ -20,23 +18,25 @@ const readColor = (hex: string) => [1, 3, 5].map((at) => parseInt(hex.slice(at, 
 /** One smooth wave, ready to be read thousands of times per frame. */
 const WAVES = Uint8Array.from({ length: 256 }, (_, i) => 62 * (0.5 + 0.5 * Math.sin((i / 256) * Math.PI * 2)) ** 3)
 
-/** The photo as relief. Depth is estimated from the outline, a few bumps and the light. */
+/** The photo as relief, with the real depth of each point. */
 export class PortraitScene implements Scene {
-  readonly pose: Pose = { tilt: 0.1, turn: 0.05, pan: -0.42, distance: 0.94, x: 0, y: 0.02 }
+  readonly pose: Pose = { tilt: 0.06, turn: 0.02, pan: -0.2, distance: 0.94, x: 0, y: 0.02 }
   readonly mood: Mood = { sun: 2.7, sky: 0.28, rim: 1.8, rimColor: '#ff9a3c' }
-  private image: HTMLImageElement | null = null
+  /** The photo and its depth map. */
+  private images: HTMLImageElement[] = []
   private layout: Layout | null = null
   private shape: ImageData | null = null
   private color: ImageData | null = null
   /** Distance from the person to each pin of the background. */
   private outside: Float32Array | null = null
 
-  constructor(src: string) {
-    void loadImage(src).then((image) => (this.image = image), () => {})
+  constructor(src: string, depthSrc: string) {
+    void Promise.all([src, depthSrc].map(loadImage)).then((images) => (this.images = images), () => {})
   }
 
   draw(stage: Stage, time: number): void {
-    if (this.image && this.layout !== stage.layout) this.carve(stage, this.image)
+    const [photo, depthMap] = this.images
+    if (photo && depthMap && this.layout !== stage.layout) this.carve(stage, photo, depthMap)
     if (!this.shape || !this.color || !this.outside) return stage.clear(WALL.pin, 0.03)
     this.spreadWaves(this.shape.data, this.outside, stage.layout.unit, time)
     stage.shape.putImageData(this.shape, 0, 0)
@@ -56,16 +56,19 @@ export class PortraitScene implements Scene {
     }
   }
 
-  private carve(stage: Stage, image: HTMLImageElement): void {
+  private carve(stage: Stage, image: HTMLImageElement, depthMap: HTMLImageElement): void {
     const { cols, rows, cx, cy, unit } = stage.layout
     this.layout = stage.layout
     stage.clear(WALL.pin, 0.03)
-    const scale = (unit * 2) / (CROP.size * image.width)
-    const left = cx - unit - CROP.x * image.width * scale
-    const top = cy - unit - CROP.y * image.height * scale
+    const crop = cols > rows ? CROPS.wide : CROPS.narrow
+    const scale = (unit * 2) / (crop.size * image.width)
+    const left = cx - unit - crop.x * image.width * scale
+    const top = cy - unit - crop.y * image.height * scale
+    const place = [left, top, image.width * scale, image.height * scale] as const
     stage.color.imageSmoothingQuality = 'high'
-    stage.color.drawImage(image, left, top, image.width * scale, image.height * scale)
-
+    stage.color.drawImage(depthMap, ...place)
+    const near = stage.color.getImageData(0, 0, cols, rows).data
+    stage.color.drawImage(image, ...place)
     const color = stage.color.getImageData(0, 0, cols, rows)
     const bounds = {
       left: Math.ceil(left) + 1,
@@ -76,6 +79,8 @@ export class PortraitScene implements Scene {
     const depth = distanceInside(findBackground(color, bounds), cols, rows)
     this.outside = distanceInside(Uint8Array.from(depth, (value) => (value < 1.9 ? 1 : 0)), cols, rows)
     const shape = stage.shape.getImageData(0, 0, cols, rows)
+    const source = color.data.slice()
+    const lightAt = (p: number) => (source[p] * 0.3 + source[p + 1] * 0.59 + source[p + 2] * 0.11) / 255
     const [dark, bright] = [WALL.pinDeep, BACKLIGHT].map(readColor)
 
     for (let row = 0, i = 0; row < rows; row++) {
@@ -84,25 +89,24 @@ export class PortraitScene implements Scene {
         // The outermost pins mix the person with the light backdrop.
         if (depth[i] < 1.9) {
           // A light behind the person separates dark hair and clothes from the wall.
-          const near = Math.exp(-(((this.outside[i] - 1) / (unit * 0.62)) ** 2))
-          for (let c = 0; c < 3; c++) color.data[p + c] = dark[c] + (bright[c] - dark[c]) * near
-          shape.data[p + 2] = 70 * near
+          const halo = Math.exp(-(((this.outside[i] - 1) / (unit * 0.62)) ** 2))
+          for (let c = 0; c < 3; c++) color.data[p + c] = dark[c] + (bright[c] - dark[c]) * halo
+          shape.data[p + 2] = 70 * halo
           continue
         }
-        const x = (col - cx) / unit
-        const y = (row - cy) / unit
-        const luma = (color.data[p] * 0.3 + color.data[p + 1] * 0.59 + color.data[p + 2] * 0.11) / 255
+        // Without the purple light on the glasses the eyes can be seen.
+        if (source[p] > source[p + 1]) color.data[p + 2] = Math.min(source[p + 2], source[p + 1])
+        const luma = lightAt(p)
+        const around = [-2, 2, -2 * cols, 2 * cols].reduce((sum, step) => sum + lightAt(p + step * 4) / 4, 0)
+        const detail = 1 + ((luma - (Number.isNaN(around) ? luma : around)) / Math.max(0.2, luma)) * SHARPNESS
         for (let c = 0; c < 3; c++) {
           // Less saturated and with more contrast, closer to a painted relief.
           const value = (color.data[p + c] / 255) * 0.78 + luma * 0.22
-          color.data[p + c] = 255 * value ** 1.2 * 1.04
+          color.data[p + c] = 255 * value ** 1.25 * 1.04 * detail
         }
-        let height = 0.1 + 0.34 * (1 - Math.exp(-depth[i] / (unit * 0.13))) + luma * 0.16
-        for (const bump of BUMPS) {
-          const d = ((x - bump.x) / bump.rx) ** 2 + ((y - bump.y) / bump.ry) ** 2
-          if (d < 1) height += bump.lift * Math.sqrt(1 - d)
-        }
-        shape.data[p] = Math.min(255, height * 255)
+        const rise = 1 - Math.exp(-depth[i] / (unit * 0.05))
+        shape.data[p] = 255 * (0.08 + 0.12 * rise) + near[p] * 0.72 * rise
+        shape.data[p + 2] = SELF_LIGHT
       }
     }
     this.shape = shape

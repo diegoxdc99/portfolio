@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 SIZE = 400
-# Left, top and side of the head crop, in pixels of the 400 px photo.
+# Left, top and side of the head crop, in pixels of the photo at 400 px.
 FACE = (112, 38, 180)
 OUTPUT = Path(__file__).parent.parent / "public" / "avatar-depth.webp"
 
@@ -32,7 +32,11 @@ def main() -> None:
     body = spread(read(sys.argv[1], SIZE), 0.05, 1) * 0.8
     left, top, side = FACE
     head = np.zeros((SIZE, SIZE), dtype=np.float32)
-    head[top : top + side, left : left + side] = spread(read(sys.argv[2], side), 0.6, 1)
+    face = read(sys.argv[2], side)
+    # Each map has its own scale, so the farthest part of the head sets the lowest point.
+    skull = face[: int(side * 0.65)]
+    low = float(np.percentile(skull[skull > 0.02], 4))
+    head[top : top + side, left : left + side] = spread(face, low, 1)
 
     # The head fades into the body along the neck.
     rows = np.arange(SIZE, dtype=np.float32)[:, None] / SIZE

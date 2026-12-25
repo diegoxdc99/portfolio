@@ -9,7 +9,7 @@ import { PortraitScene } from './portrait'
 export function createScene(spec: SceneSpec, isCalm: boolean): Scene {
   switch (spec.kind) {
     case 'portrait':
-      return new PortraitScene(spec.src)
+      return new PortraitScene(spec.src, spec.depthSrc)
     case 'charge':
       return new ChargeScene()
     case 'emblem':

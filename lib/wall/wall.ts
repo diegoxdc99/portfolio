@@ -32,6 +32,8 @@ import type { Mood, Pose, Scene, WallOptions } from './types'
 const FOV = 26
 /** Pins from top to bottom of the screen when the camera looks straight. */
 const VISIBLE_ROWS = { strong: 148, light: 112 }
+/** Narrow screens show a slice of the wall, so they can afford smaller pins. */
+const NARROW_DETAIL = 1.4
 const MAX_PIXELS = 2_800_000
 const RIPPLE_LIFE = 2.2
 const DARK_MOOD: Mood = { sun: 3.1, sky: 0.5, rim: 1.5, rimColor: '#8fb4ff' }
@@ -66,7 +68,8 @@ export class Wall {
   private readonly shade = new Color(WALL.background)
   private readonly shades = [new Color(WALL.background), new Color(WALL.backgroundLight)]
 
-  private visible = navigator.hardwareConcurrency >= 8 ? VISIBLE_ROWS.strong : VISIBLE_ROWS.light
+  private quality: keyof typeof VISIBLE_ROWS = navigator.hardwareConcurrency >= 8 ? 'strong' : 'light'
+  private visible = 0
   /** Narrow screens need some air around the picture. */
   private zoomOut = 1
   private stage!: Stage
@@ -119,6 +122,7 @@ export class Wall {
     const height = window.innerHeight
     const isWide = width / height > 0.95
     this.ratio = Math.min(window.devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (width * height)))
+    this.visible = Math.round(VISIBLE_ROWS[this.quality] * (isWide ? 1 : NARROW_DETAIL))
     this.buildWall(width / height, isWide)
     this.renderer.setPixelRatio(this.ratio)
     this.renderer.setSize(width, height, false)
@@ -252,8 +256,8 @@ export class Wall {
     this.slowness = Math.max(0, this.slowness + (elapsed > 0.024 ? 1 : -1.5))
     if (this.slowness < 70) return
     this.slowness = 0
-    if (this.visible !== VISIBLE_ROWS.light) {
-      this.visible = VISIBLE_ROWS.light
+    if (this.quality !== 'light') {
+      this.quality = 'light'
       this.resize()
       return
     }

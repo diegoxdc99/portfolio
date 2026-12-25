@@ -22,7 +22,7 @@ export default function Journey({ lang }: { lang: Language }) {
   const roles = [...career].reverse()
   const bars = buildBars(lang, BAR_COUNT)
   const specs: SceneSpec[] = [
-    { id: 'hero', kind: 'portrait', src: portfolio.basics.avatarUrl },
+    { id: 'hero', kind: 'portrait', src: portfolio.basics.avatarLargeUrl, depthSrc: portfolio.basics.avatarDepthUrl },
     { id: 'charge', kind: 'charge' },
     ...roles.flatMap(({ id, emblem }, index): SceneSpec[] =>
       emblem ? [{ id, kind: 'emblem', emblem, index }] : [],

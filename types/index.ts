@@ -95,6 +95,8 @@ export interface PortfolioData {
     location: string
     timeZone: string
     avatarUrl: string
+    /** The same photo enlarged by a model. Only for effects: it made up small details, like the glasses. */
+    avatarLargeUrl: string
     /** Depth map of the same photo, white is near. */
     avatarDepthUrl: string
   }

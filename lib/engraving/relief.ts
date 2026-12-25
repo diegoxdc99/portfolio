@@ -7,10 +7,10 @@ export interface Relief {
   size: number
 }
 
-const SIZE = 400
+const SIZE = 640
 const HALO = 0.12
 /** Size of the details that get more contrast, like eyes and glasses, in pixels. */
-const DETAIL = 4
+const DETAIL = 6
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
@@ -60,7 +60,7 @@ export function carveRelief(image: HTMLImageElement, depthMap: HTMLImageElement)
         continue
       }
       // A dark contour keeps the person apart from the halo.
-      const contour = clamp((inside[i] - 0.6) / 2.4)
+      const contour = clamp((inside[i] - 1) / 3.8)
       // Lines leave the backdrop without a jump.
       const rise = 1 - Math.exp(-inside[i] / (SIZE * 0.02))
       data[p] = 255 * clamp((light[i] - 0.07) / 0.86 + (light[i] - around[i]) * 0.9) * contour

@@ -13,6 +13,7 @@ export const portfolio: PortfolioData = {
     location: 'Colombia',
     timeZone: 'America/Bogota',
     avatarUrl: '/avatar.jpg',
+    avatarLargeUrl: '/avatar.webp',
     avatarDepthUrl: '/avatar-depth.webp',
   },
 

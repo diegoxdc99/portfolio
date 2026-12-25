@@ -62,7 +62,7 @@ export interface Bar {
 
 /** Everything the wall can draw, by scene id. */
 export type SceneSpec =
-  | { id: string; kind: 'portrait'; src: string }
+  | { id: string; kind: 'portrait'; src: string; depthSrc: string }
   | { id: string; kind: 'charge' }
   | { id: string; kind: 'emblem'; emblem: Emblem; index: number }
   | { id: string; kind: 'clip'; clip: string }
