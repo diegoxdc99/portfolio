@@ -23,7 +23,7 @@ export default function ProjectBeat({ lang, copy, initialClip }: ProjectBeatProp
   }))
 
   return (
-    <Beat scene="project" id="project" labelledBy="project-title" screens={2}>
+    <Beat scene="project" id="project" labelledBy="project-title" stay={1}>
       <h2 id="project-title" className="beat-title">
         {project.name}
       </h2>

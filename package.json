@@ -10,7 +10,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/cv-pdf.mjs --check",
+    "cv": "next build && node scripts/cv-pdf.mjs",
     "prepare": "husky"
   },
   "dependencies": {

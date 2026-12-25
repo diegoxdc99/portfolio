@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./journey.css";
 @import "./quick.css";
+@import "./cv.css";
 
 @theme inline {
   --font-sans: var(--font-mona), system-ui, sans-serif;
@@ -152,37 +153,6 @@
     line-height: 0.9;
     letter-spacing: -0.035em;
   }
-
-  /* ─── CV ──────────────────────────────────────────────────────────────── */
-  .cv {
-    max-width: 58rem;
-    margin-inline: auto;
-    padding: 1.5rem 1.25rem 5rem;
-    line-height: 1.6;
-  }
-
-  .cv-heading {
-    margin: 3rem 0 1.1rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--color-line);
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-
-  .cv-role + .cv-role {
-    margin-top: 1.75rem;
-  }
-
-  @media (width >= 40rem), print {
-    .cv-role,
-    .cv-row {
-      display: grid;
-      grid-template-columns: 11rem 1fr;
-      gap: 1.25rem;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -195,57 +165,5 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media print {
-  @page {
-    margin: 14mm;
-  }
-
-  /* On paper the CV is black on white. */
-  :root,
-  html,
-  body {
-    --color-line: #c9c9c9;
-    background: white;
-    color: #161719;
-    color-scheme: light;
-  }
-
-  /* Tight letters lose their spaces when software reads the PDF. */
-  .cv h1,
-  .cv h2 {
-    letter-spacing: 0;
-  }
-
-  .cv :is(.text-sm, .text-lg) {
-    font-size: 1em;
-  }
-
-  .cv {
-    max-width: none;
-    padding: 0;
-    font-size: 9.5pt;
-    line-height: 1.4;
-  }
-
-  .cv-heading {
-    margin: 0.9rem 0 0.5rem;
-    padding-top: 0.6rem;
-    font-size: 1.1rem;
-    break-after: avoid;
-  }
-
-  .cv-role {
-    break-inside: avoid;
-  }
-
-  .cv-role + .cv-role {
-    margin-top: 0.8rem;
-  }
-
-  .skip-link {
-    display: none;
   }
 }

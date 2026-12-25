@@ -10,7 +10,7 @@ const WAVE_SPEED = 3000
 const WAVE_RETURN = 16
 const WAVE_DAMPING = 2.1
 /** How fast a new picture spreads over the wall, in cells per second. */
-const FRONT_SPEED = 190
+const FRONT_SPEED = 250
 
 /**
  * Physics of the wall. Each pin has a spring that takes it to the height the

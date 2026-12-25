@@ -10,7 +10,7 @@ export default function ContactBeat({ lang, copy }: { lang: Language; copy: Jour
   const [linkedin, github] = portfolio.social
 
   return (
-    <Beat scene="contact" id="contact" labelledBy="contact-title" screens={1.4}>
+    <Beat scene="contact" id="contact" labelledBy="contact-title">
       <h2 id="contact-title" className="beat-title">
         {copy.okTitle}
       </h2>

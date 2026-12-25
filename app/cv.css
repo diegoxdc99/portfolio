@@ -1,0 +1,297 @@
+/* The CV: one white sheet, the same on screen and on paper. Sizes are in em, so paper only changes the base. */
+@layer components {
+  .cv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: 1.25rem var(--gutter);
+  }
+
+  .cv-bar > :first-child {
+    margin-right: auto;
+  }
+
+  .cv {
+    --ink: #161719;
+    --ink-soft: #565a62;
+    --rule: #d3d5d9;
+    /* Taken from his shirt in the photo. */
+    --accent: #35506a;
+    /* The backdrop of the photo, so the header and the photo are one piece. */
+    --backdrop: #c6c6c6;
+    --pad: clamp(1.25rem, 5vw, 4rem);
+    max-width: 60rem;
+    margin: 0 auto 4rem;
+    padding: 0 var(--pad) var(--pad);
+    background: white;
+    color: var(--ink);
+    line-height: 1.45;
+    color-scheme: light;
+    print-color-adjust: exact;
+  }
+
+  .cv ::selection {
+    background: var(--ink);
+    color: white;
+  }
+
+  .cv a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .cv a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .cv h1,
+  .cv h2 {
+    font-family: var(--font-display);
+    font-stretch: 85%;
+    font-weight: 650;
+  }
+
+  .cv h1 {
+    font-size: clamp(2.5em, 8vw, 3.4em);
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .cv h2 {
+    margin: 0.85em 0 0.4em;
+    color: var(--accent);
+    font-size: 1.65em;
+    line-height: 1.1;
+    break-after: avoid;
+  }
+
+  .cv h3 {
+    font-weight: 650;
+  }
+
+  /* ─── Header ──────────────────────────────────────────────────────────── */
+  /* Nothing here or below is positioned: Chrome would write that text after the rest, and hiring
+     systems would read the PDF out of order. The text goes over the photo by sharing its cell. */
+  .cv-header {
+    overflow: clip;
+    display: grid;
+    margin-inline: calc(-1 * var(--pad));
+    background: var(--backdrop);
+  }
+
+  .cv-intro {
+    padding: 2.2em 0 1.7em;
+    margin-inline: var(--pad);
+  }
+
+  /* Flush with the bottom and the right side, where its backdrop gets lighter. */
+  .cv-header img {
+    order: 1;
+    align-self: end;
+    justify-self: end;
+    width: 17em;
+    height: auto;
+    /* Hides where the photo ends, above the hair. */
+    mask-image: linear-gradient(transparent, black 9%);
+  }
+
+  .cv-job {
+    margin-top: 0.6em;
+    font-size: 1.3em;
+    font-weight: 600;
+  }
+
+  .cv-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2em 1.5em;
+    margin-top: 0.5em;
+  }
+
+  .cv-summary {
+    margin-top: 1em;
+    text-wrap: pretty;
+  }
+
+  .cv-dates,
+  .cv-tools {
+    color: var(--ink-soft);
+  }
+
+  /* ─── Skills ──────────────────────────────────────────────────────────── */
+  .cv-skills > div + div {
+    margin-top: 0.3em;
+  }
+
+  .cv-skills dt {
+    font-weight: 650;
+  }
+
+  .cv-skills dd {
+    color: var(--ink-soft);
+  }
+
+  .cv-skills dd span {
+    white-space: nowrap;
+  }
+
+  .cv-skills strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ─── Entries ─────────────────────────────────────────────────────────── */
+  /* A line joins the jobs, with a mark on each one. */
+  .cv-role {
+    padding: 0 0 1em 1.5em;
+    background: linear-gradient(var(--rule), var(--rule)) 0.28em 0 / 1px 100% no-repeat;
+    break-inside: avoid;
+  }
+
+  h2 + .cv-role {
+    background-position-y: 0.8em;
+  }
+
+  .cv-role:not(:has(+ .cv-role)) {
+    background-size: 1px 0.8em;
+  }
+
+  .cv-role::before {
+    content: "";
+    float: left;
+    width: 0.62em;
+    height: 0.62em;
+    margin: 0.5em 0 0 -1.5em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Amber means live: only the current job has it. */
+  .cv-role[data-current="true"]::before {
+    background: var(--color-signal);
+  }
+
+  /* The dates share the line of the title, and follow it in the text of the file. */
+  .cv-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5em;
+  }
+
+  .cv-title h3 {
+    font-size: 1.12em;
+  }
+
+  .cv-company {
+    color: var(--accent);
+  }
+
+  .cv-role ul {
+    margin-top: 0.25em;
+    padding-left: 1.3em;
+    list-style: disc;
+  }
+
+  .cv-role li::marker {
+    color: #a3abb6;
+  }
+
+  .cv-tools {
+    margin-top: 0.25em;
+  }
+
+  .cv-project {
+    break-inside: avoid;
+  }
+
+  .cv-project + .cv-project {
+    margin-top: 0.9em;
+  }
+
+  @media (width >= 48rem), print {
+    /* Its left side is plain backdrop, so the text can go over it. */
+    .cv-header > * {
+      grid-area: 1 / 1;
+    }
+
+    .cv-header img {
+      order: 0;
+      width: 22em;
+    }
+
+    .cv-intro {
+      max-width: calc(100% - 23em);
+    }
+
+    .cv-skills > div {
+      display: grid;
+      grid-template-columns: 13em 1fr;
+    }
+  }
+}
+
+/* On screen the mask of the photo lifts it over the text, so the text has to go up too. Never on paper. */
+@media screen {
+  .cv-intro {
+    isolation: isolate;
+  }
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 12mm 0;
+  }
+
+  /* The header touches the edges of the first page. */
+  @page :first {
+    margin-top: 0;
+  }
+
+  /* The page asks for dark; without this the margins of the paper print black. */
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body {
+    background: white;
+  }
+
+  .skip-link,
+  .cv-bar {
+    display: none;
+  }
+
+  .cv {
+    --pad: 16mm;
+    max-width: none;
+    margin: 0;
+    padding-bottom: 0;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .cv h1 {
+    font-size: 3.4em;
+    white-space: nowrap;
+  }
+
+  /* Whole pixels: a fraction leaves a hairline under the photo. */
+  .cv-header {
+    min-height: 252px;
+  }
+
+  /* As tall as the header, so there is no edge to hide. A mask would turn it into a worse image. */
+  .cv-header img {
+    width: 252px;
+    mask-image: none;
+  }
+}

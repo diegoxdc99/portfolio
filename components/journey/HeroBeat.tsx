@@ -11,7 +11,7 @@ export default function HeroBeat({ lang, copy }: { lang: Language; copy: Journey
   const [linkedin] = social
 
   return (
-    <Beat scene="hero" id="home" labelledBy="hero-title" screens={1.5}>
+    <Beat scene="hero" id="home" labelledBy="hero-title" stay={0.6}>
       <h1 id="hero-title">
         <span className="hero-name">{basics.shortName}</span>
         <span className="hero-job">{basics.headline[lang]}</span>

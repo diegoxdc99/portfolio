@@ -66,6 +66,7 @@ export type SceneSpec =
   | { id: string; kind: 'charge' }
   | { id: string; kind: 'emblem'; emblem: Emblem; index: number }
   | { id: string; kind: 'clip'; clip: string }
+  | { id: string; kind: 'doses' }
   | { id: string; kind: 'bars'; bars: Bar[]; ends: [string, string] }
   | { id: string; kind: 'ok' }
 
