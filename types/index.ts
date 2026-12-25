@@ -1,55 +1,38 @@
-// ─── Domain ───────────────────────────────────────────────────────────────────
+// ─── Language ─────────────────────────────────────────────────────────────────
 
-export type Language = 'en' | 'es'
+export const LANGUAGES = ['es', 'en'] as const
+export type Language = (typeof LANGUAGES)[number]
+export type BilingualText = Record<Language, string>
 
-export interface BilingualText {
-  en: string
-  es: string
+export function isLanguage(value: string): value is Language {
+  return (LANGUAGES as readonly string[]).includes(value)
 }
 
-// ─── Navigation ───────────────────────────────────────────────────────────────
+/** Generic symbols, so the site never draws how a client's system is built. */
+export type Emblem = 'play' | 'calendar' | 'card' | 'bars' | 'chat' | 'people'
 
-export interface NavItem {
-  label: BilingualText
-  href: string
+// ─── Content ──────────────────────────────────────────────────────────────────
+
+export interface Highlight {
+  text: BilingualText
 }
-
-// ─── Hero ─────────────────────────────────────────────────────────────────────
-
-export interface TechBadge {
-  id: string
-  name: string
-  /** Tailwind color class for the hover border + icon, e.g. "hover:border-red-500/30" */
-  hoverColor: string
-  iconColor: string
-}
-
-export interface FloatingCard {
-  id: string
-  category: BilingualText
-  value: string
-  /** Visual quadrant position */
-  position: 'top-right' | 'bottom-right' | 'bottom-left' | 'top-left'
-  /** Tailwind accent color for the icon and hover border */
-  accentClass: string
-}
-
-// ─── Experience ───────────────────────────────────────────────────────────────
 
 export interface ExperienceItem {
   id: string
   company: string
   position: BilingualText
-  /** Short description of the product or system */
   description: BilingualText
-  /** ISO-style range, e.g. "July 2024 – Present". Empty string if unknown. */
-  date: string
-  current: boolean
-  highlights: BilingualText[]
+  /** Year and month, e.g. "2024-07". Year only when the month is unknown. */
+  start: string
+  /** null while the role is current. */
+  end: string | null
+  highlights: Highlight[]
   tech: string[]
+  /** Month to count experience from when `start` has only a year. */
+  countFrom?: string
+  /** Symbol of the business. Roles without one only appear in the CV. */
+  emblem?: Emblem
 }
-
-// ─── Tech Stack ──────────────────────────────────────────────────────────────
 
 export interface TechCategory {
   id: string
@@ -57,44 +40,69 @@ export interface TechCategory {
   keywords: string[]
 }
 
-// ─── Engineering Principles ──────────────────────────────────────────────────
-
-export interface EngineeringPrinciple {
-  id: string
-  title: BilingualText
-  description: BilingualText
-  icon: string
+export interface Education {
+  institution: string
+  degree: BilingualText
+  start: string
+  end: string
+  note: BilingualText
 }
 
-// ─── Social ───────────────────────────────────────────────────────────────────
-
-export type SocialIcon = 'linkedin' | 'github'
-
 export interface SocialLink {
-  id: string
+  id: 'linkedin' | 'github'
   network: string
   username: string
   href: string
-  icon: SocialIcon
 }
 
-// ─── Portfolio root ───────────────────────────────────────────────────────────
+export interface ProjectClip {
+  /** File name in public/project, without extension. */
+  id: string
+  title: BilingualText
+  href: string
+  /** Views on Instagram when the content was last updated. */
+  views: number
+}
+
+export interface ProjectStep {
+  title: BilingualText
+  text: BilingualText
+}
+
+export interface Project {
+  name: string
+  tagline: BilingualText
+  description: BilingualText
+  status: BilingualText
+  href: string
+  tech: string[]
+  clips: ProjectClip[]
+  steps: ProjectStep[]
+}
+
+export interface Practice {
+  id: string
+  title: BilingualText
+  text: BilingualText
+}
 
 export interface PortfolioData {
   basics: {
     name: string
     shortName: string
     headline: BilingualText
-    subheadline: BilingualText
+    pitch: BilingualText
     location: string
+    timeZone: string
     avatarUrl: string
   }
+  /** Quick facts for someone with ten seconds to decide. */
+  facts: { label: BilingualText; value: BilingualText }[]
   summary: BilingualText
+  project: Project
+  practices: Practice[]
   experience: ExperienceItem[]
   techStack: TechCategory[]
-  principles: EngineeringPrinciple[]
+  education: Education[]
   social: SocialLink[]
-  nav: NavItem[]
-  techBadges: TechBadge[]
-  floatingCards: FloatingCard[]
 }

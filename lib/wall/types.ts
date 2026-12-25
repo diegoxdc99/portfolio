@@ -1,0 +1,79 @@
+import type { Emblem } from '@/types'
+import type { Stage } from './stage'
+
+/** Where the camera stands. Angles in radians. */
+export interface Pose {
+  /** 0 looks straight at the wall, larger values turn it into a landscape. */
+  tilt: number
+  turn: number
+  /** Walks around the wall sideways. */
+  pan: number
+  /** 1 fits the picture on screen. */
+  distance: number
+  /** Moves the point the camera looks at, in picture units. */
+  x: number
+  y: number
+}
+
+/** Strength of the lights. The rim comes from the right, almost level with the wall. */
+export interface Mood {
+  sun: number
+  sky: number
+  rim: number
+  rimColor: string
+}
+
+export interface Tag {
+  id: string
+  text: string
+  /** Picture coordinates, and height from 0 to 1. */
+  x: number
+  y: number
+  height: number
+  align?: 'center' | 'end' | 'start'
+}
+
+export interface Scene {
+  readonly pose: Pose
+  readonly mood?: Mood
+  /** Light scenes switch the page to dark text. */
+  readonly isLight?: boolean
+  draw(stage: Stage, time: number, delta: number): void
+  tags?(): Tag[]
+  /** Someone hit the wall at this point, in picture units. */
+  hit?(x: number, y: number): void
+  /** The pointer is over this point, or away. Returns true when there is something to press. */
+  hover?(x: number, y: number): boolean
+  enter?(): void
+  leave?(): void
+  dispose?(): void
+}
+
+export interface Bar {
+  name: string
+  /** Position on the timeline, from 0 (first job) to 1 (today). */
+  from: number
+  to: number
+  /** The same stretch without the pauses between jobs. */
+  spans: { from: number; to: number }[]
+  time: string
+  isCurrent: boolean
+}
+
+/** Everything the wall can draw, by scene id. */
+export type SceneSpec =
+  | { id: string; kind: 'portrait'; src: string }
+  | { id: string; kind: 'charge' }
+  | { id: string; kind: 'emblem'; emblem: Emblem; index: number }
+  | { id: string; kind: 'clip'; clip: string }
+  | { id: string; kind: 'bars'; bars: Bar[]; ends: [string, string] }
+  | { id: string; kind: 'ok' }
+
+export interface WallOptions {
+  canvas: HTMLCanvasElement
+  tags: HTMLElement
+  specs: SceneSpec[]
+  isCalm: boolean
+  onHover: (isPressable: boolean) => void
+  onTone: (isLight: boolean) => void
+}
