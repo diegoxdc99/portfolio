@@ -4,6 +4,7 @@ export const WALL = {
   backgroundLight: '#d3d6da',
   pin: '#34373d',
   pinDeep: '#24262b',
+  steel: '#7d838b',
   ceramic: '#d5d8dc',
   ink: '#25272b',
   signal: '#ff9d2e',

@@ -415,25 +415,6 @@
     }
   }
 
-  .project-how {
-    margin-top: 2.5rem;
-    font-size: 1.125rem;
-    font-weight: 500;
-  }
-
-  .project-steps {
-    display: grid;
-    gap: 1.5rem 2rem;
-    margin-top: 1.25rem;
-    line-height: 1.5;
-  }
-
-  @media (width >= 40rem) {
-    .project-steps {
-      grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    }
-  }
-
   /* Two real screens of the app. The phone passes in front of the other one on scroll. */
   .app-shots {
     position: relative;

@@ -11,14 +11,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint && node scripts/cv-pdf.mjs --check",
+    "test": "vitest run --coverage",
     "cv": "next build && node scripts/cv-pdf.mjs",
     "prepare": "husky"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "three": "^0.188.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -29,13 +29,14 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.188.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "semantic-release": "^26.0.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   }
 }

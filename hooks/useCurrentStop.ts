@@ -7,7 +7,7 @@ export function useCurrentStop(first: string): string {
 
   useEffect(() => {
     let stops: Stop[] = []
-    const update = () => setId(stops[currentStop(stops)]?.id ?? first)
+    const update = () => setId(stops[currentStop(stops, window.scrollY)]?.id ?? first)
     const measure = () => {
       stops = readStops()
       update()
@@ -16,9 +16,9 @@ export function useCurrentStop(first: string): string {
     const follow = ({ target }: FocusEvent) => {
       const section = target instanceof Element ? target.closest('[data-scene]') : null
       const stop = stops.find((item) => item.id === section?.id)
-      if (!stop || stop === stops[currentStop(stops)]) return
+      if (!stop || stop === stops[currentStop(stops, window.scrollY)]) return
       // A frame later, so it replaces the scroll that the browser starts on its own.
-      requestAnimationFrame(() => window.scrollTo({ top: Math.ceil(stop.start), behavior: 'instant' }))
+      requestAnimationFrame(() => section?.scrollIntoView({ behavior: 'instant' }))
     }
     const sizes = new ResizeObserver(measure)
     sizes.observe(document.body)

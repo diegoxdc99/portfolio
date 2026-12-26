@@ -1,105 +1,95 @@
-import {
-  ACESFilmicToneMapping,
-  Color,
-  DirectionalLight,
-  Euler,
-  HemisphereLight,
-  PCFShadowMap,
-  PerspectiveCamera,
-  Plane,
-  PMREMGenerator,
-  PointLight,
-  Quaternion,
-  Raycaster,
-  Scene as World,
-  Vector2,
-  Vector3,
-  WebGLRenderer,
-} from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { Camera, rangeFor, type Lens } from './camera'
 import { Field } from './field'
 import { Finish } from './finish'
+import { buildPrograms, type Gl, type Program } from './gl'
 import { Journey } from './journey'
-import { WALL } from './palette'
+import { buildLayout } from './layout'
+import { Lights } from './lights'
+import { LEVELS, Pace } from './pace'
 import { Pins } from './pins'
 import { createScene } from './scenes'
-import { ChargeScene } from './scenes/charge'
 import { ClipScene } from './scenes/clip'
-import { Stage, type Layout } from './stage'
+import { SHADERS } from './shaders'
+import { Stage } from './stage'
 import { Tags } from './tags'
-import type { Mood, Pose, Scene, WallOptions } from './types'
+import type { Pose, Scene, WallOptions } from './types'
 
-const FOV = 26
-/** Pins from top to bottom of the screen when the camera looks straight. */
-const VISIBLE_ROWS = { strong: 148, light: 112 }
 /** Narrow screens show a slice of the wall, so they can afford smaller pins. */
 const NARROW_DETAIL = 1.4
-const MAX_PIXELS = 2_800_000
-const RIPPLE_LIFE = 2.2
-const DARK_MOOD: Mood = { sun: 3.1, sky: 0.5, rim: 1.5, rimColor: '#8fb4ff' }
-const LIGHT_MOOD: Mood = { sun: 2.6, sky: 1.8, rim: 1.2, rimColor: '#8fb4ff' }
+const MAX_PIXELS = 3_200_000
+/** Frames that a still wall needs to show a change: the picture, its light and the shadows of that light. */
+const STILL_FRAMES = 4
+/** A hand moves less than a pointer, so its tilt counts more for the camera, and even more for the sun. */
+const HAND = { camera: 1.25, sun: 2 }
+const POSE_KEYS = ['tilt', 'turn', 'pan', 'distance', 'x', 'y'] as const
 
-interface Ripple {
-  col: number
-  row: number
-  age: number
-  glow: number
-}
+type Programs = Record<keyof typeof SHADERS, Program>
 
 export class Wall {
-  private readonly renderer: WebGLRenderer
-  private readonly world = new World()
-  private readonly camera = new PerspectiveCamera(FOV, 1, 10, 1200)
+  private readonly camera = new Camera()
+  private readonly lights = new Lights()
+  private readonly scenes = new Map<string, Scene>()
+  private readonly journey = new Journey(this.scenes)
+  private readonly pins: Pins
   private readonly finish: Finish
   private readonly tags: Tags
-  private readonly journey = new Journey()
-  private readonly scenes = new Map<string, Scene>()
-  private readonly sun = new DirectionalLight('#fff1de', 0)
-  private readonly rim = new DirectionalLight('#8fb4ff', 0)
-  private readonly sky = new HemisphereLight('#cfdcff', '#1b1a18', 0)
-  private readonly lamp = new PointLight('#ffd9a8', 0, 90, 1.4)
-  private readonly rimColor = new Color()
-  private readonly raycaster = new Raycaster()
-  private readonly pointer = new Vector2(9, 9)
-  private readonly aim = new Vector2()
-  private readonly touch = new Vector3()
   private readonly pose: Pose = { tilt: 0.9, turn: 0.5, pan: 0, distance: 1.25, x: 0, y: 0 }
   private readonly wanted: Pose = { ...this.pose }
-  private readonly shade = new Color(WALL.background)
-  private readonly shades = [new Color(WALL.background), new Color(WALL.backgroundLight)]
 
-  private quality: keyof typeof VISIBLE_ROWS = navigator.hardwareConcurrency >= 8 ? 'strong' : 'light'
-  private visible = 0
-  /** Narrow screens need some air around the picture. */
-  private zoomOut = 1
   private stage!: Stage
-  private field!: Field
-  private pins: Pins | null = null
-  private ripples: Ripple[] = []
+  private field: Field | null = null
+  private readonly isPhone = window.matchMedia('(hover: none)').matches
+  /** Phones start with a bit less, and get the rest when they prove that they can. */
+  private readonly pace = new Pace(this.isPhone ? 1 : 0)
+  /** Seconds since the scene painted for the last time. */
+  private unpainted = 0
+  private stillFrames = 0
   private current = ''
   private sceneAge = 0
-  private tone = 0
-  private isTouching = false
-  private readonly lastTouch = new Vector2()
-  private ratio = 1
-  private slowness = 0
   private frame = 0
   private before = 0
   private time = 0
 
-  constructor(private readonly options: WallOptions) {
-    const { canvas, specs, isCalm } = options
-    this.renderer = new WebGLRenderer({ canvas, powerPreference: 'high-performance' })
-    this.renderer.toneMapping = ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.05
-    this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = PCFShadowMap
-    this.finish = new Finish(this.renderer, this.world, this.camera)
+  /** Pointer from -1 to 1, or null when it is away. */
+  private pointer: [number, number] | null = null
+  /** How the hand tilts the phone, or null where nobody does. */
+  private lean: [number, number] | null = null
+  private aim: [number, number] = [0, 0]
+  /** Point of the wall under the pointer. */
+  private touch: [number, number] | null = null
+  private lamp = { x: 0, y: 0, power: 0 }
+
+  private constructor(
+    private readonly gl: Gl,
+    private readonly programs: Programs,
+    private readonly options: WallOptions,
+  ) {
+    this.pins = new Pins(gl, programs.pins)
+    this.finish = new Finish(gl, programs)
     this.tags = new Tags(options.tags)
-    for (const spec of specs) this.scenes.set(spec.id, createScene(spec, isCalm))
-    this.world.background = this.shade
-    this.buildLights()
-    this.resize()
+    for (const spec of options.specs) this.scenes.set(spec.id, createScene(spec, options.isCalm, () => this.wake()))
+  }
+
+  /** Fails when the device cannot draw the wall. */
+  static async create(options: WallOptions): Promise<Wall> {
+    const gl = options.canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      powerPreference: 'high-performance',
+      // Without a graphics card each frame takes a second. The page is better without the wall.
+      failIfMajorPerformanceCaveat: true,
+    })
+    if (!gl) throw new Error('No WebGL 2')
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) {
+      throw new Error('The device cannot draw on precise textures')
+    }
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
+    const wall = new Wall(gl, await buildPrograms(gl, SHADERS), options)
+    // The textures take a while on a phone, and the page can answer to a finger before them.
+    await new Promise((resolve) => setTimeout(resolve))
+    wall.resize()
+    return wall
   }
 
   get scene(): Scene | undefined {
@@ -108,6 +98,8 @@ export class Wall {
 
   start(): void {
     if (this.frame) return
+    this.stillFrames = 0
+    this.pace.restart()
     this.before = performance.now()
     this.frame = requestAnimationFrame(this.tick)
   }
@@ -117,22 +109,36 @@ export class Wall {
     this.frame = 0
   }
 
+  /** A still wall only draws when something changes. */
+  wake(): void {
+    if (this.options.isCalm && !document.hidden) {
+      this.start()
+      this.stillFrames = 0
+    }
+  }
+
   resize(): void {
-    const width = window.innerWidth
-    const height = window.innerHeight
+    const { canvas } = this.options
+    const { clientWidth: width, clientHeight: height } = canvas
     const isWide = width / height > 0.95
-    this.ratio = Math.min(window.devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (width * height)))
-    this.visible = Math.round(VISIBLE_ROWS[this.quality] * (isWide ? 1 : NARROW_DETAIL))
-    this.buildWall(width / height, isWide)
-    this.renderer.setPixelRatio(this.ratio)
-    this.renderer.setSize(width, height, false)
-    this.finish.resize(width, height, this.ratio, isWide)
-    this.zoomOut = isWide ? 1 : 1.14
-    this.camera.aspect = width / height
-    // The picture sits beside the text on wide screens and above it on narrow ones.
-    const [shiftX, shiftY] = isWide ? [-0.18, 0.015] : [0, 0.2]
-    this.camera.setViewOffset(width, height, shiftX * width, shiftY * height, width, height)
+    const { rows: visible, ratio } = LEVELS[this.pace.level]
+    const rows = Math.round(visible * (isWide ? 1 : NARROW_DETAIL))
+    const layout = buildLayout(width, height, rows)
+    if (!this.field || this.field.layout.cols !== layout.cols || this.field.layout.rows !== layout.rows) {
+      const previous = this.field
+      this.stage = new Stage(layout)
+      this.field = new Field(this.gl, this.programs, layout, this.options.isCalm)
+      // The same picture with more or fewer pins. A phone that turns on its side starts again.
+      if (previous && previous.layout.isWide === isWide) this.field.adopt(previous)
+      else this.current = ''
+      previous?.dispose()
+    }
+    const sharpness = Math.min(window.devicePixelRatio, ratio, Math.sqrt(MAX_PIXELS / (width * height)))
+    canvas.width = Math.round(width * sharpness)
+    canvas.height = Math.round(height * sharpness)
+    this.finish.resize(canvas.width, canvas.height, isWide)
     this.journey.measure()
+    this.wake()
   }
 
   measure(): void {
@@ -141,95 +147,49 @@ export class Wall {
 
   /** Pointer in client pixels. */
   move(x: number, y: number): void {
-    this.pointer.set((x / window.innerWidth) * 2 - 1, 1 - (y / window.innerHeight) * 2)
+    const { clientWidth, clientHeight } = this.options.canvas
+    this.pointer = [(x / clientWidth) * 2 - 1, 1 - (y / clientHeight) * 2]
+  }
+
+  /** Tilt of the phone from its resting position, from -1 to 1. */
+  tilt(x: number, y: number): void {
+    this.lean = [x * HAND.camera, y * HAND.camera]
   }
 
   release(): void {
-    this.isTouching = false
-    this.pointer.set(9, 9)
+    this.pointer = null
+    this.touch = null
   }
 
   /** Hits the wall under a screen point. */
   strike(x: number, y: number, force = 1): void {
+    this.wake()
     this.move(x, y)
-    if (!this.findTouch()) return
-    const { cx, cy, unit } = this.stage.layout
-    const [col, row] = [cx + this.touch.x, cy - this.touch.y]
-    if (!this.options.isCalm) {
-      this.ripples.push({ col, row, age: 0, glow: force })
-      this.field.push(col, row, 6, -420 * force)
-    }
-    this.scene?.hit?.(this.touch.x / unit, -this.touch.y / unit)
-  }
-
-  /** Charges the purchase. Returns false when it was already charged. */
-  pay(x: number, y: number): boolean {
-    const scene = [...this.scenes.values()].find((item) => item instanceof ChargeScene)
-    const isFirst = scene?.pay() ?? false
-    this.strike(x, y, isFirst ? 1.6 : 0.6)
-    return isFirst
-  }
-
-  resetCharge(): void {
-    for (const scene of this.scenes.values()) if (scene instanceof ChargeScene) scene.reset()
+    const point = this.findTouch()
+    if (!point || !this.field) return
+    const { cx, cy, unit } = this.field.layout
+    this.field.push(cx + point[0], cy - point[1], 6, -420 * force)
+    this.field.ring(cx + point[0], cy - point[1], force)
+    this.scene?.hit?.(point[0] / unit, -point[1] / unit)
   }
 
   playClip(id: string): void {
+    this.wake()
     for (const scene of this.scenes.values()) if (scene instanceof ClipScene) scene.play(id)
-    const { cx, cy } = this.stage.layout
+    if (!this.field) return
+    const { cx, cy } = this.field.layout
     this.field.reveal(cx, cy)
-    if (!this.options.isCalm) this.field.push(cx, cy, 9, -90)
+    this.field.push(cx, cy, 9, -90)
   }
 
   dispose(): void {
     this.stop()
     for (const scene of this.scenes.values()) scene.dispose?.()
     this.tags.dispose()
-    this.pins?.dispose()
+    this.pins.dispose()
     this.finish.dispose()
-    this.world.environment?.dispose()
-    this.sun.shadow.dispose()
-    this.renderer.dispose()
-  }
-
-  private buildLights(): void {
-    const generator = new PMREMGenerator(this.renderer)
-    this.world.environment = generator.fromScene(new RoomEnvironment(), 0.04).texture
-    this.world.environmentIntensity = 0.22
-    generator.dispose()
-
-    this.sun.castShadow = true
-    this.sun.shadow.mapSize.set(2048, 2048)
-    this.sun.shadow.normalBias = 0.25
-    this.sun.shadow.radius = 2.5
-    this.world.add(this.sun, this.sun.target, this.rim, this.sky, this.lamp)
-  }
-
-  private buildWall(aspect: number, isWide: boolean): void {
-    const { visible } = this
-    const across = visible * aspect
-    // Extra pins around the screen for when the camera tilts.
-    const cols = Math.round(across * (isWide ? 1.42 : 1.9))
-    const rows = Math.round(visible * (isWide ? 1.55 : 1.4))
-    if (this.pins && this.stage.layout.cols === cols && this.stage.layout.rows === rows) return
-
-    const unit = isWide ? visible * 0.42 : Math.min(across * 0.46, visible * 0.27)
-    const layout: Layout = { cols, rows, cx: Math.round(cols * (isWide ? 0.62 : 0.5)), cy: Math.round(rows * (isWide ? 0.52 : 0.4)), unit }
-    if (this.pins) {
-      this.world.remove(this.pins.mesh)
-      this.pins.dispose()
-    }
-    this.stage = new Stage(layout)
-    this.field = new Field(cols, rows, this.options.isCalm)
-    this.pins = new Pins(layout, this.field, this.shade)
-    this.world.add(this.pins.mesh)
-    this.current = ''
-
-    const reach = Math.max(cols, rows) * 0.62
-    Object.assign(this.sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 700 })
-    this.sun.shadow.camera.updateProjectionMatrix()
-    this.sun.position.set(-180, 165, 125)
-    this.rim.position.set(220, 30, 62)
+    this.field?.dispose()
+    for (const program of Object.values(this.programs)) program.dispose()
   }
 
   private readonly tick = (now: number): void => {
@@ -240,117 +200,107 @@ export class Wall {
     this.before = now
     this.time += delta
     this.sceneAge += delta
-    this.adapt(elapsed)
-    this.follow()
-    this.moveCamera(delta)
-    this.moveTouch(delta)
-    this.paint(delta)
-    this.pins?.update(this.options.isCalm ? 0 : this.time)
-    this.finish.render(this.time, this.shade, 0.42 * (1 - this.tone * 0.75))
-    this.placeTags()
-  }
-
-  /** Lowers the number of pins, then the resolution, when the device cannot keep up. */
-  private adapt(elapsed: number): void {
-    if (elapsed > 0.2 || this.time < 2) return
-    this.slowness = Math.max(0, this.slowness + (elapsed > 0.024 ? 1 : -1.5))
-    if (this.slowness < 70) return
-    this.slowness = 0
-    if (this.quality !== 'light') {
-      this.quality = 'light'
+    this.draw(delta)
+    if (this.options.isCalm) {
+      if (++this.stillFrames >= STILL_FRAMES) this.stop()
+    } else if (this.pace.measure(elapsed * 1000)) {
       this.resize()
-      return
+    } else if (this.pace.isHopeless) {
+      this.options.onTooSlow()
     }
-    if (this.ratio <= 0.6) return
-    this.ratio = Math.max(0.6, this.ratio * 0.8)
-    this.renderer.setPixelRatio(this.ratio)
-    this.finish.resize(window.innerWidth, window.innerHeight, this.ratio, window.innerWidth / window.innerHeight > 0.95)
   }
 
-  private follow(): void {
-    const id = this.journey.read((key) => this.scenes.get(key)?.pose, this.wanted)
+  private draw(delta: number): void {
+    const { field, stage, camera, lights, options } = this
+    if (!field) return
+    const time = options.isCalm ? 0 : this.time
+    this.follow(field)
+    this.moveCamera(field, delta)
+    this.moveTouch(field, delta)
+    field.firmness = this.scene?.firmness ?? 1
+    this.unpainted += delta
+    // Sending a picture is what costs the most on a phone. Half of them are enough: the springs fill the gaps.
+    if (!this.isPhone || !this.sceneAge || this.unpainted > 0.026) {
+      this.scene?.draw(stage, field, time, this.unpainted)
+      this.unpainted = 0
+    }
+    lights.move(this.scene?.mood, Boolean(this.scene?.isLight), options.isCalm ? 1 : 1 - Math.exp(-delta * 3.5))
+
+    const { cx, cy, density } = field.layout
+    const { x, y, power } = this.lamp
+    const height = 26 * density
+    field.update(stage, { sun: lights.sunInCells, lamp: [cx + x, cy - y, height, power > 0.01 ? 1 : 0] }, time, delta)
+    this.finish.begin(lights.background)
+    this.pins.draw(field, camera, lights.read({ x, y, height, power, reach: 95 * density }))
+    this.finish.end({ time, bloom: lights.bloom, shade: lights.shade })
+    this.placeTags(field)
+  }
+
+  private follow(field: Field): void {
+    const id = this.journey.read(this.wanted)
     if (!id || id === this.current) return
     this.scene?.leave?.()
     const isFirst = !this.current
     this.current = id
     this.sceneAge = 0
-    const { cx, cy, cols, rows } = this.stage.layout
-    const from = isFirst || !this.isTouching ? [cx, cy] : [cx + this.touch.x, cy - this.touch.y]
-    this.field.reveal(Math.min(cols, from[0]), Math.min(rows, from[1]))
+    this.pace.restart()
+    const { cx, cy, cols, rows } = field.layout
+    const [col, row] = isFirst || !this.touch ? [cx, cy] : [cx + this.touch[0], cy - this.touch[1]]
+    field.reveal(Math.min(cols, col), Math.min(rows, row))
+    field.setContour(null)
+    this.stage.handOver()
     this.scene?.enter?.()
     this.options.onTone(Boolean(this.scene?.isLight))
   }
 
-  private moveCamera(delta: number): void {
+  private moveCamera({ layout }: Field, delta: number): void {
     const { isCalm } = this.options
-    const { pose, wanted, camera } = this
+    const { pose, wanted, pointer } = this
     const ease = isCalm ? 1 : 1 - Math.exp(-delta * 3.4)
-    for (const key of ['tilt', 'turn', 'pan', 'distance', 'x', 'y'] as const) pose[key] += (wanted[key] - pose[key]) * ease
+    for (const key of POSE_KEYS) pose[key] += (wanted[key] - pose[key]) * ease
 
-    const isAway = Math.abs(this.pointer.x) > 1 || isCalm
-    this.aim.lerp(isAway ? new Vector2() : this.pointer, 1 - Math.exp(-delta * 2.5))
-    const { unit } = this.stage.layout
-    const range = (this.visible / 2 / Math.tan(((FOV / 2) * Math.PI) / 180)) * pose.distance * this.zoomOut
-    const turn = new Quaternion().setFromEuler(new Euler(0, 0, pose.turn + this.aim.x * 0.035))
-    const tilt = new Quaternion().setFromEuler(new Euler(pose.tilt - this.aim.y * 0.08, pose.pan + this.aim.x * 0.12, 0))
-    camera.quaternion.copy(turn.multiply(tilt))
-    camera.position.set(0, 0, range).applyQuaternion(camera.quaternion)
-    camera.position.x += pose.x * unit
-    camera.position.y -= pose.y * unit
-    camera.updateMatrixWorld()
+    // Without a pointer the camera sways by itself, so the wall never looks like a flat picture.
+    const idle: [number, number] = [Math.sin(this.time * 0.42) * 0.5, Math.cos(this.time * 0.33) * 0.4]
+    const [aimX, aimY] = isCalm ? [0, 0] : (this.lean ?? pointer ?? idle)
+    const follow = 1 - Math.exp(-delta * 2.5)
+    this.aim = [this.aim[0] + (aimX - this.aim[0]) * follow, this.aim[1] + (aimY - this.aim[1]) * follow]
+    const lens: Lens = {
+      aspect: this.options.canvas.clientWidth / this.options.canvas.clientHeight,
+      right: layout.isWide ? 0.18 : 0,
+      up: layout.isWide ? 0.015 : 0.2,
+      range: rangeFor(layout.visible) * pose.distance * (layout.isWide ? 1 : 1.14),
+    }
+    const [x, y] = this.aim
+    const reach = this.lean ? HAND.sun : 1
+    this.lights.aim(x * reach, y * reach)
+    this.camera.place(
+      { ...pose, tilt: pose.tilt - y * 0.08, turn: pose.turn + x * 0.035, pan: pose.pan + x * 0.12 },
+      layout.unit,
+      lens,
+    )
   }
 
-  private findTouch(): boolean {
-    if (Math.abs(this.pointer.x) > 1) return false
-    this.raycaster.setFromCamera(this.pointer, this.camera)
-    return this.raycaster.ray.intersectPlane(new Plane(new Vector3(0, 0, 1), -4), this.touch) !== null
+  private findTouch(): [number, number] | null {
+    if (!this.pointer || !this.field) return null
+    return this.camera.cast(this.pointer[0], this.pointer[1], 4 * this.field.layout.density)
   }
 
   /** The cursor sinks the pins it passes over and carries a lamp. */
-  private moveTouch(delta: number): void {
-    const wasTouching = this.isTouching
-    this.isTouching = this.findTouch()
-    const { unit } = this.stage.layout
-    const isPressable = this.scene?.hover?.(...(this.isTouching ? [this.touch.x / unit, -this.touch.y / unit] : [9, 9]) as [number, number])
-    this.options.onHover(Boolean(isPressable))
-    const brightness = this.isTouching ? 150 * (1 - this.tone) : 0
-    this.lamp.intensity += (brightness - this.lamp.intensity) * (1 - Math.exp(-delta * 6))
-    if (!this.isTouching) return
-    this.lamp.position.set(this.touch.x, this.touch.y, 24)
-
-    const distance = wasTouching ? Math.hypot(this.touch.x - this.lastTouch.x, this.touch.y - this.lastTouch.y) : 0
-    this.lastTouch.set(this.touch.x, this.touch.y)
-    if (this.options.isCalm) return
-    const { cx, cy } = this.stage.layout
-    const force = Math.min(90, 260 * delta + distance * 7)
-    this.field.push(cx + this.touch.x, cy - this.touch.y, 6.5, -force)
+  private moveTouch(field: Field, delta: number): void {
+    const { cx, cy, unit, density } = field.layout
+    const last = this.touch
+    this.touch = this.findTouch()
+    const [x, y] = this.touch ?? [9 * unit, 9 * unit]
+    this.options.onHover(Boolean(this.scene?.hover?.(x / unit, -y / unit)))
+    this.lamp.power += ((this.touch ? 1 : 0) - this.lamp.power) * (1 - Math.exp(-delta * 6))
+    if (!this.touch) return
+    Object.assign(this.lamp, { x, y })
+    const distance = last ? Math.hypot(x - last[0], y - last[1]) / density : 0
+    field.push(cx + x, cy - y, 6.5, -Math.min(90, 260 * delta + distance * 7))
   }
 
-  private paint(delta: number): void {
-    this.scene?.draw(this.stage, this.options.isCalm ? 0 : this.time, delta)
-    this.ripples = this.ripples.filter((ripple) => {
-      ripple.age += delta
-      const left = 1 - ripple.age / RIPPLE_LIFE
-      if (left <= 0) return false
-      this.stage.ring(ripple.col, ripple.row, 2 + ripple.age * 58, 2.4, Math.min(1, ripple.glow) * left ** 2 * 0.85)
-      return true
-    })
-    this.field.update(this.stage, delta)
-
-    const wanted = this.scene?.isLight ? 1 : 0
-    this.tone += (wanted - this.tone) * (1 - Math.exp(-delta * 3.5))
-    this.shade.lerpColors(this.shades[0], this.shades[1], this.tone)
-    const mood = this.scene?.mood ?? (this.scene?.isLight ? LIGHT_MOOD : DARK_MOOD)
-    const ease = 1 - Math.exp(-delta * 3.5)
-    this.sun.intensity += (mood.sun - this.sun.intensity) * ease
-    this.sky.intensity += (mood.sky - this.sky.intensity) * ease
-    this.rim.intensity += (mood.rim - this.rim.intensity) * ease
-    this.rim.color.lerp(this.rimColor.set(mood.rimColor), ease)
-  }
-
-  private placeTags(): void {
+  private placeTags({ layout }: Field): void {
     const opacity = this.options.isCalm ? 1 : Math.max(0, Math.min(1, (this.sceneAge - 0.5) * 2.5))
-    const { unit } = this.stage.layout
-    this.tags.update(this.scene?.tags?.() ?? [], this.camera, unit, window.innerWidth, window.innerHeight, opacity)
+    this.tags.update(this.scene?.tags?.() ?? [], this.camera, layout, opacity)
   }
 }

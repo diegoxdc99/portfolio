@@ -1,4 +1,4 @@
-import { copy } from '@/data/copy'
+import { copy, techName } from '@/data/copy'
 import { portfolio } from '@/data/portfolio'
 import type { ExperienceItem, Language } from '@/types'
 import { monthRange, monthsCovered } from './dates'
@@ -44,7 +44,7 @@ function technologyBars(names: string[], lang: Language) {
   return names
     .map((name) => ({ name, roles: career.filter(({ tech }) => tech.includes(name)) }))
     .filter(({ roles }) => roles.length)
-    .map(({ name, roles }) => buildBar(name, roles, lang))
+    .map(({ name, roles }) => buildBar(techName(name, lang), roles, lang))
     .filter(({ months }) => months >= 12)
     .sort((a, b) => b.months - a.months)
 }
@@ -61,7 +61,7 @@ export function buildBars(lang: Language, count: number): Bar[] {
 export function buildSkills(lang: Language): { id: string; name: string; skills: { name: string; time?: string }[] }[] {
   return portfolio.techStack.map(({ id, name, keywords }) => {
     const known = technologyBars(keywords, lang).map((bar) => ({ name: bar.name, time: bar.time }))
-    const others = keywords.filter((keyword) => !known.some((skill) => skill.name === keyword))
+    const others = keywords.map((keyword) => techName(keyword, lang)).filter((keyword) => !known.some((skill) => skill.name === keyword))
     return { id, name: name[lang], skills: [...known, ...others.map((keyword) => ({ name: keyword }))] }
   })
 }

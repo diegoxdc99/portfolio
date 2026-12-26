@@ -1,3 +1,4 @@
+import type { Field } from '../field'
 import { WALL } from '../palette'
 import type { Stage } from '../stage'
 import type { Pose, Scene } from '../types'
@@ -6,8 +7,7 @@ const DAYS = 7
 const DOSES_PER_DAY = 3
 const STEP_X = 0.29
 const STEP_Y = 0.42
-const RADIUS = 0.105
-const STEEL = '#7d838b'
+const RADIUS = 0.108
 
 const DOSES = Array.from({ length: DAYS * DOSES_PER_DAY }, (_, index) => ({
   x: (Math.floor(index / DOSES_PER_DAY) - (DAYS - 1) / 2) * STEP_X,
@@ -25,24 +25,19 @@ export class DosesScene implements Scene {
   private readonly taken = DOSES.map((_, index) => index < 7)
   private over = -1
 
-  draw(stage: Stage, time: number): void {
+  draw(stage: Stage, _field: Field, time: number): void {
     stage.clear(WALL.pin, 0.02)
-    stage.rect(0, 0, 2.16, 1.4, { height: 0.34, color: STEEL })
-    stage.rect(0, 0, 2.08, 1.32, { height: 0.24, color: WALL.pinDeep })
+    stage.rect(0, 0, 2.16, 1.42, { height: 0.26, color: '#6b717a' }, 0.13)
     const next = this.taken.indexOf(false)
     DOSES.forEach(({ x, y }, index) => {
-      const isNext = index === next
       const lift = index === this.over ? 0.14 : 0
+      stage.disc(x, y, RADIUS + 0.026, { height: 0.36, color: WALL.steel })
       // An empty pocket stays as a hole with its edge.
-      stage.disc(x, y, RADIUS + 0.025, { height: 0.34, color: STEEL })
-      if (this.taken[index]) stage.disc(x, y, RADIUS, { height: 0.02 + lift, color: WALL.pinDeep })
-      else {
-        stage.disc(x, y, RADIUS, {
-          height: 0.72 + lift,
-          color: WALL.ceramic,
-          glow: isNext ? 0.6 + 0.2 * Math.sin(time * 2.4) : 0,
-        })
-      }
+      if (this.taken[index]) return stage.disc(x, y, RADIUS, { height: 0.03 + lift, color: WALL.pinDeep })
+      const glow = index === next ? 0.6 + 0.2 * Math.sin(time * 2.4) : 0
+      stage.disc(x, y, RADIUS, { height: 0.76 + lift, dome: 0.24, color: WALL.ceramic, glow })
+      // The line that splits a tablet in two.
+      stage.rect(x, y, RADIUS * 1.5, 0.016, { height: 0.6 + lift, color: WALL.steel, glow })
     })
   }
 

@@ -1,75 +1,129 @@
-import { Color, HalfFloatType, Vector2, Vector3, WebGLRenderTarget, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three'
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { Target, type Gl, type Program } from './gl'
 
-const FinishShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    uShade: { value: new Color() },
-    /** Side where the text sits: x from the left, y from the bottom,, z strength. */
-    uText: { value: new Vector3() },
-    uTime: { value: 0 },
-  },
-  vertexShader: /* glsl */ `
-    varying vec2 vUv;
-    void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
-  `,
-  fragmentShader: /* glsl */ `
-    uniform sampler2D tDiffuse;
-    uniform vec3 uShade;
-    uniform vec3 uText;
-    uniform float uTime;
-    varying vec2 vUv;
-    void main() {
-      vec3 color = texture2D(tDiffuse, vUv).rgb;
-      float left = 1.0 - smoothstep(uText.x * 0.3, uText.x, vUv.x);
-      float low = 1.0 - smoothstep(uText.y * 0.55, uText.y, vUv.y);
-      float top = smoothstep(0.86, 1.0, vUv.y) * 0.75;
-      color = mix(color, uShade, max(left * low * uText.z, top));
-      float noise = fract(sin(dot(vUv + fract(uTime), vec2(12.9898, 78.233))) * 43758.5453);
-      gl_FragColor = vec4(color + (noise - 0.5) * 0.022, 1.0);
-    }
-  `,
+const LEVELS = 5
+
+export interface Look {
+  time: number
+  bloom: number
+  /** Color behind the text, as seen on screen. */
+  shade: readonly number[]
 }
 
-/** Light bleeding, tone mapping, grain and the shade behind the text. */
+/** The canvas of the page: smooth edges, light that bleeds, film tones and the shade behind the text. */
 export class Finish {
-  private readonly composer: EffectComposer
-  private readonly bloom: UnrealBloomPass
-  private readonly last = new ShaderPass(FinishShader)
+  private readonly canvasFrame: WebGLFramebuffer
+  private readonly color: WebGLRenderbuffer
+  private readonly depth: WebGLRenderbuffer
+  /** The finished picture before the lens, and smaller copies of its bright parts. */
+  private image: Target | null = null
+  private down: Target[] = []
+  private up: Target[] = []
+  private text: [number, number, number] = [0, 0, 0]
 
-  constructor(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) {
-    const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 })
-    this.composer = new EffectComposer(renderer, target)
-    this.bloom = new UnrealBloomPass(new Vector2(1, 1), 0.42, 0.65, 1)
-    this.composer.addPass(new RenderPass(scene, camera))
-    this.composer.addPass(this.bloom)
-    this.composer.addPass(new OutputPass())
-    this.composer.addPass(this.last)
+  constructor(
+    private readonly gl: Gl,
+    private readonly programs: Record<'shrink' | 'grow' | 'tone', Program>,
+  ) {
+    this.canvasFrame = gl.createFramebuffer()
+    this.color = gl.createRenderbuffer()
+    this.depth = gl.createRenderbuffer()
   }
 
-  resize(width: number, height: number, ratio: number, isWide: boolean): void {
-    this.composer.setPixelRatio(ratio)
-    this.composer.setSize(width, height)
-    // Half resolution is enough for something this blurry.
-    this.bloom.setSize((width * ratio) / 2, (height * ratio) / 2)
-    this.last.uniforms.uText.value.set(isWide ? 0.6 : 9, isWide ? 1.15 : 0.66, isWide ? 0.92 : 0.95)
+  resize(width: number, height: number, isWide: boolean): void {
+    const { gl } = this
+    this.disposeTargets()
+    const format = gl.RGBA16F
+    const samples = Math.min(4, ...gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES).slice(0, 1))
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.canvasFrame)
+    const buffers = [
+      [this.color, format, gl.COLOR_ATTACHMENT0],
+      [this.depth, gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT],
+    ] as const
+    for (const [buffer, kind, point] of buffers) {
+      gl.bindRenderbuffer(gl.RENDERBUFFER, buffer)
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, kind, width, height)
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, buffer)
+    }
+    const smooth = [{ format, isSmooth: true }]
+    this.image = new Target(gl, width, height, smooth)
+    for (let i = 1; i <= LEVELS; i++) {
+      const [w, h] = [Math.max(2, width >> i), Math.max(2, height >> i)]
+      this.down.push(new Target(gl, w, h, smooth))
+      if (i < LEVELS) this.up.push(new Target(gl, w, h, smooth))
+    }
+    this.text = isWide ? [0.6, 1.15, 0.92] : [9, 0.66, 0.95]
   }
 
-  render(time: number, shade: Color, bloom: number): void {
-    // The last pass works on display colors, after tone mapping.
-    ;(this.last.uniforms.uShade.value as Color).copy(shade).convertLinearToSRGB()
-    this.last.uniforms.uTime.value = time % 10
-    this.bloom.strength = bloom
-    this.composer.render()
+  /** The pins are drawn after this. */
+  begin(background: readonly number[]): void {
+    const { gl, image } = this
+    if (!image) return
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.canvasFrame)
+    gl.viewport(0, 0, image.width, image.height)
+    gl.clearColor(background[0], background[1], background[2], 1)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.enable(gl.DEPTH_TEST)
+  }
+
+  end({ time, bloom, shade }: Look): void {
+    const { gl, image } = this
+    if (!image) return
+    const { width, height } = image
+    gl.disable(gl.DEPTH_TEST)
+    image.bind(gl.DRAW_FRAMEBUFFER)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.canvasFrame)
+    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT])
+
+    let source = image
+    this.down.forEach((target, i) => {
+      target.bind()
+      this.programs.shrink.use({
+        uImage: source.textures[0],
+        uTexel: [1 / source.width, 1 / source.height],
+        uFloor: i ? 0 : 0.95,
+      })
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      source = target
+    })
+    for (let i = this.up.length - 1; i >= 0; i--) {
+      const target = this.up[i]
+      target.bind()
+      this.programs.grow.use({
+        uImage: source.textures[0],
+        uBase: this.down[i].textures[0],
+        uSize: [target.width, target.height],
+        uTexel: [1 / source.width, 1 / source.height],
+      })
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      source = target
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.viewport(0, 0, width, height)
+    this.programs.tone.use({
+      uImage: image.textures[0],
+      uGlow: source.textures[0],
+      uSize: [width, height],
+      uBloom: bloom / LEVELS,
+      uShade: shade,
+      uText: this.text,
+      uTime: time % 10,
+    })
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
   dispose(): void {
-    this.bloom.dispose()
-    this.last.dispose()
-    this.composer.dispose()
+    this.disposeTargets()
+    this.gl.deleteFramebuffer(this.canvasFrame)
+    this.gl.deleteRenderbuffer(this.color)
+    this.gl.deleteRenderbuffer(this.depth)
+  }
+
+  private disposeTargets(): void {
+    for (const target of [this.image, ...this.down, ...this.up]) target?.dispose()
+    this.image = null
+    this.down = []
+    this.up = []
   }
 }
