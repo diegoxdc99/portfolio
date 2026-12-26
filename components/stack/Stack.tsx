@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { pick } from '@/data/copy'
+import { pick, techName } from '@/data/copy'
 import { portfolio } from '@/data/portfolio'
 import { buildBars, careerYears } from '@/lib/stack'
 import type { Language } from '@/types'
@@ -11,7 +11,7 @@ export default function Stack({ lang }: { lang: Language }) {
   const t = pick('stack', lang)
   const [, ...bands] = buildBars(lang, BAND_COUNT)
   const shown = new Set(bands.map(({ name }) => name))
-  const others = portfolio.techStack.flatMap(({ keywords }) => keywords).filter((name) => !shown.has(name))
+  const others = portfolio.techStack.flatMap(({ keywords }) => keywords.map((name) => techName(name, lang))).filter((name) => !shown.has(name))
   const list = new Intl.ListFormat(lang).format(others)
 
   return (

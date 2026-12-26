@@ -1,17 +1,17 @@
 import type { ExperienceItem, Language } from '@/types'
-import { copy } from '@/data/copy'
+import { copy, techList } from '@/data/copy'
 import { formatMonth } from '@/lib/dates'
 import Beat from './Beat'
 
-export default function RoleBeat({ role, lang }: { role: ExperienceItem; lang: Language }) {
+export default function RoleBeat({ role, lang, step }: { role: ExperienceItem; lang: Language; step: number }) {
   const titleId = `role-${role.id}`
   const end = role.end ? formatMonth(role.end, lang) : copy.experience.present[lang]
 
   return (
-    <Beat id={`job-${role.id}`} scene={role.id} labelledBy={`${titleId} ${titleId}-position`} stay={0.7}>
-      <h3 id={titleId} className="beat-title">
+    <Beat id={`job-${role.id}`} scene="career" step={step} labelledBy={`${titleId} ${titleId}-position`} stay={0.7}>
+      <h2 id={titleId} className="beat-title">
         {role.company}
-      </h3>
+      </h2>
       <p id={`${titleId}-position`} className="role-line">
         {role.position[lang]}
         <span>
@@ -23,7 +23,7 @@ export default function RoleBeat({ role, lang }: { role: ExperienceItem; lang: L
           <li key={text.en}>{text[lang]}</li>
         ))}
       </ul>
-      {role.tech.length > 0 && <p className="role-tech">{role.tech.slice(0, 7).join(', ')}</p>}
+      {role.tech.length > 0 && <p className="role-tech">{techList(role.tech.slice(0, 7), lang)}</p>}
     </Beat>
   )
 }

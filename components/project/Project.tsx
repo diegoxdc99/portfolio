@@ -22,26 +22,13 @@ export default function Project({ lang }: { lang: Language }) {
         </h2>
         <div>
           <p>{project.description[lang]}</p>
-          <p className="mt-4 text-base text-muted">
-            {t.built} {project.tech.join(', ')}. {project.status[lang]}.
-          </p>
+          <p className="mt-4 text-base text-muted">{project.status[lang]}.</p>
           <a href={project.href} target="_blank" rel="noopener noreferrer" className="text-link mt-5 inline-block text-base">
             {t.channel}
           </a>
         </div>
       </div>
       <ClipStrip clips={clips} watchLabel={t.watch} />
-      <h3 className="project-how">{t.how}</h3>
-      <ol className="project-steps">
-        {project.steps.map(({ title, text }, index) => (
-          <li key={title.en}>
-            <p className="font-medium">
-              {index + 1}. {title[lang]}
-            </p>
-            <p className="mt-1.5 text-soft">{text[lang]}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   )
 }

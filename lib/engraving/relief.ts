@@ -1,4 +1,4 @@
-import { distanceInside, findBackground } from '@/lib/silhouette'
+import { distanceInside, distanceOutside, findBackground } from '@/lib/silhouette'
 
 /** What the shader needs to know about the photo, four values per pixel. */
 export interface Relief {
@@ -42,7 +42,7 @@ export function carveRelief(image: HTMLImageElement, depthMap: HTMLImageElement)
   const depth = readPixels(depthMap).data
   const person = findBackground(photo, { left: 1, right: SIZE - 2, top: 1, bottom: SIZE - 1 })
   const inside = distanceInside(person, SIZE, SIZE)
-  const outside = distanceInside(Uint8Array.from(person, (value) => 1 - value), SIZE, SIZE)
+  const outside = distanceOutside(person, SIZE, SIZE)
   const light = Float32Array.from(person, (_, i) => {
     const [r, g, b] = photo.data.subarray(i * 4, i * 4 + 3)
     return (r * 0.3 + g * 0.59 + b * 0.11) / 255
