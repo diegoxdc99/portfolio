@@ -31,7 +31,6 @@ export const copy = {
     watch: { es: 'Ver en Instagram', en: 'Watch on Instagram' },
     channel: { es: 'Ver el canal', en: 'See the channel' },
     code: { es: 'Ver el código en GitHub', en: 'See the code on GitHub' },
-    how: { es: 'Cómo pasa de idea a video', en: 'From idea to video' },
   },
   experience: {
     title: { es: 'Experiencia', en: 'Experience' },
@@ -56,8 +55,8 @@ export const copy = {
   contact: {
     title: { es: 'Hablemos', en: 'Let’s talk' },
     body: {
-      es: '¿Quieres conversar sobre backend, pagos o animación hecha con código? Escríbeme por LinkedIn.',
-      en: 'Want to talk about backend, payments or animation made of code? Message me on LinkedIn.',
+      es: '¿Quieres conversar sobre backend, pagos o automatización? Escríbeme por LinkedIn.',
+      en: 'Want to talk about backend, payments or automation? Message me on LinkedIn.',
     },
     linkedin: { es: 'Escríbeme por LinkedIn', en: 'Message me on LinkedIn' },
   },
@@ -79,6 +78,15 @@ export const copy = {
     languages: { es: 'Idiomas', en: 'Languages' },
   },
 } satisfies Record<string, Record<string, BilingualText>>
+
+/** Technologies whose name changes with the language. The rest are the same everywhere. */
+const techNames: Record<string, BilingualText> = {
+  Microservices: { es: 'Microservicios', en: 'Microservices' },
+}
+
+export const techName = (name: string, lang: Language) => techNames[name]?.[lang] ?? name
+
+export const techList = (names: string[], lang: Language) => names.map((name) => techName(name, lang)).join(', ')
 
 /** One group of texts in a single language. */
 export type CopyGroup<K extends keyof typeof copy> = Record<keyof (typeof copy)[K], string>

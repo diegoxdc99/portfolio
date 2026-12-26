@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   release:
-    name: Lint, Build & Release
+    name: Lint, Test, Build & Release
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -45,6 +45,9 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+
+      - name: Test
+        run: pnpm test
 
       - name: Build
         run: pnpm build

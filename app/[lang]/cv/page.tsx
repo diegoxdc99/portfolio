@@ -52,7 +52,7 @@ export default async function CvPage({ params }: PageProps<'/[lang]/cv'>) {
               <a href={href}>{name}</a>
             </h3>
             <p>{description[lang]}</p>
-            <p className="cv-tools">{tech.join(', ')}</p>
+            {tech.length > 0 && <p className="cv-tools">{tech.join(', ')}</p>}
           </article>
         ))}
 
@@ -72,7 +72,7 @@ export default async function CvPage({ params }: PageProps<'/[lang]/cv'>) {
         ))}
 
         <h2>{t.languages}</h2>
-        <p>{languages[lang]}</p>
+        <p>{languages.map(({ language, fluency }) => `${language[lang]} (${fluency[lang]})`).join(', ')}</p>
       </main>
     </>
   )

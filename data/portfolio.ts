@@ -12,6 +12,7 @@ export const portfolio: PortfolioData = {
     },
     location: 'Colombia',
     website: 'https://diegomeneses.dev',
+    source: 'https://github.com/diegoxdc99/portfolio',
     timeZone: 'America/Bogota',
     avatarUrl: '/avatar.jpg',
     avatarLargeUrl: '/avatar.webp',
@@ -54,16 +55,12 @@ export const portfolio: PortfolioData = {
   project: {
     name: 'DespieceTech',
     href: 'https://www.instagram.com/despiecetech/',
-    tagline: {
-      es: 'Un estudio de animación hecho con código',
-      en: 'An animation studio made of code',
-    },
     description: {
-      es: 'Es un proyecto personal: un canal que explica cómo funcionan las cosas de la casa, con videos que produce mi propio software. El sistema se encarga de las voces, la física, la animación 3D, el sonido y los subtítulos. Empezó en noviembre de 2026 y uno de sus videos ya suma 2,9 millones de vistas.',
-      en: 'It is a personal project: a channel that explains how household things work, with videos produced by my own software. The system handles voices, physics, 3D animation, sound and captions. It started in November 2026 and one of its videos already has 2.9 million views.',
+      es: 'Proyecto personal: un canal que explica cómo funcionan las cosas de la casa. Mi propio sistema, construido con ayuda de IA, arma los videos, los programa y los publica solo en varias redes, en español e inglés, y lo cuidan más de 3.000 pruebas automáticas. Empezó en noviembre de 2026 y uno de sus videos ya suma 2,9 millones de vistas.',
+      en: 'Personal project: a channel that explains how household things work. My own system, built with the help of AI, makes the videos, schedules them and publishes them by itself on several networks, in Spanish and English, and more than 3,000 automated tests look after it. It started in November 2026 and one of its videos already has 2.9 million views.',
     },
     status: { es: 'En desarrollo, código privado', en: 'In progress, private code' },
-    tech: ['Python', 'JavaScript', 'three.js', 'Rapier', 'FFmpeg', 'Playwright', 'ElevenLabs', 'Whisper'],
+    tech: [],
     // Published reels only. Views read from the profile on 2026-12-23.
     clips: [
       {
@@ -101,43 +98,6 @@ export const portfolio: PortfolioData = {
         title: { es: 'Las luces enredadas', en: 'The tangled string lights' },
         href: 'https://www.instagram.com/despiecetech/reel/DhQrjLhxK5-/',
         views: 2_543,
-      },
-    ],
-    steps: [
-      {
-        title: { es: 'Idea y guion', en: 'Idea and script' },
-        text: {
-          es: 'Un banco de ideas filtra los temas y cada dato se verifica antes de escribir.',
-          en: 'An idea pool screens the topics and every claim is checked before writing.',
-        },
-      },
-      {
-        title: { es: 'Voces', en: 'Voices' },
-        text: {
-          es: 'Genera varias tomas y el reconocimiento de voz ayuda a elegir la mejor.',
-          en: 'It generates several takes and speech recognition helps pick the best one.',
-        },
-      },
-      {
-        title: { es: 'Física', en: 'Physics' },
-        text: {
-          es: 'Simula caídas y golpes. Cada contacto mueve la cámara y ubica su sonido.',
-          en: 'It simulates falls and hits. Every contact moves the camera and places its sound.',
-        },
-      },
-      {
-        title: { es: 'Render', en: 'Render' },
-        text: {
-          es: 'three.js dibuja cada cuadro. Un borrador de 50 segundos sale en unos 20.',
-          en: 'three.js draws every frame. A 50-second draft takes about 20 seconds.',
-        },
-      },
-      {
-        title: { es: 'Control', en: 'Control' },
-        text: {
-          es: 'Más de 170 pruebas automáticas, costos por episodio y aprobación humana.',
-          en: 'More than 170 automated tests, costs per episode and human approval.',
-        },
       },
     ],
   },
@@ -387,14 +347,14 @@ export const portfolio: PortfolioData = {
         },
         {
           text: {
-            es: 'Integraciones con servicios de terceros.',
-            en: 'Integrations with third-party services.',
+            es: 'Evolución de los servicios de cobro, con 100 % de cobertura de pruebas como regla.',
+            en: 'Ongoing work on the billing services, with 100% test coverage as the rule.',
           },
         },
         {
           text: {
-            es: 'Evolución de los servicios de cobro, con 100 % de cobertura de pruebas como regla.',
-            en: 'Ongoing work on the billing services, with 100% test coverage as the rule.',
+            es: 'Integraciones con servicios de terceros.',
+            en: 'Integrations with third-party services.',
           },
         },
       ],
@@ -439,7 +399,10 @@ export const portfolio: PortfolioData = {
     },
   ],
 
-  languages: { es: 'Español nativo, inglés intermedio', en: 'Native Spanish, intermediate English' },
+  languages: [
+    { language: { es: 'Español', en: 'Spanish' }, fluency: { es: 'nativo', en: 'native' } },
+    { language: { es: 'Inglés', en: 'English' }, fluency: { es: 'intermedio', en: 'intermediate' } },
+  ],
 
   social: [
     {

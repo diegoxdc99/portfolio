@@ -28,6 +28,13 @@ export default function HeroBeat({ lang, copy }: { lang: Language; copy: Journey
       <p className="hero-hint">
         <span className="hint-mouse">{copy.hint}</span>
         <span className="hint-touch">{copy.hintTouch}</span>
+        <span className="hint-tilt">{copy.hintTilt}</span>
+      </p>
+      <p className="hero-missing">
+        {copy.missing}{' '}
+        <Link href={`/${lang}/quick`} className="text-link">
+          {copy.quick}
+        </Link>
       </p>
     </Beat>
   )

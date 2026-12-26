@@ -16,7 +16,7 @@ export function buildMetadata(lang: Language, page: '' | '/cv' | '/quick'): Meta
   const title = page === '/cv' ? copy.meta.cvTitle[lang] : copy.meta.title[lang]
   const description = copy.meta.description[lang]
   const languages = Object.fromEntries(LANGUAGES.map((code) => [code, `/${code}${page}`]))
-  const image = { url: '/og-wall.jpg', width: 1200, height: 630, alt: copy.meta.title[lang] }
+  const image = { url: `/og-${lang}.jpg`, width: 1200, height: 630, alt: copy.meta.title[lang] }
 
   return {
     metadataBase: new URL(siteUrl),

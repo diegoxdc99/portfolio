@@ -62,23 +62,17 @@ export interface ProjectClip {
   views: number
 }
 
-export interface ProjectStep {
-  title: BilingualText
-  text: BilingualText
-}
-
 export interface ProjectSummary {
   name: string
   href: string
   description: BilingualText
+  /** Empty when the tools are private. */
   tech: string[]
 }
 
 export interface Project extends ProjectSummary {
-  tagline: BilingualText
   status: BilingualText
   clips: ProjectClip[]
-  steps: ProjectStep[]
 }
 
 /** Its screenshots are in public/medschedule, made by scripts/medschedule-shots.mjs. */
@@ -100,6 +94,8 @@ export interface PortfolioData {
     pitch: BilingualText
     location: string
     website: string
+    /** Repository of this page. */
+    source: string
     timeZone: string
     avatarUrl: string
     /** The same photo enlarged by a model. Only for effects: it made up small details, like the glasses. */
@@ -116,6 +112,6 @@ export interface PortfolioData {
   experience: ExperienceItem[]
   techStack: TechCategory[]
   education: Education[]
-  languages: BilingualText
+  languages: { language: BilingualText; fluency: BilingualText }[]
   social: SocialLink[]
 }

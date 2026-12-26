@@ -1,19 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { isLanguage, type Language } from '@/types'
+import { isTerminal, preferredLanguage } from '@/lib/cv/negotiate'
 
-function preferredLanguage(request: NextRequest): Language {
-  const saved = request.cookies.get('lang')?.value
-  if (saved && isLanguage(saved)) return saved
-  const accepted = request.headers.get('accept-language') ?? ''
-  const codes = accepted.split(',').map((entry) => entry.trim().slice(0, 2).toLowerCase())
-  return codes.find(isLanguage) ?? 'en'
+/** Sends the bare domain to the language of the visitor. A terminal gets the CV as text. */
+export function proxy(request: NextRequest) {
+  const lang = preferredLanguage(request.headers, request.cookies.get('lang')?.value)
+  const response = isTerminal(request.headers) ? answerTerminal(request, lang) : NextResponse.redirect(new URL(`/${lang}`, request.url))
+  response.headers.set('Vary', 'Accept-Language, Cookie, User-Agent')
+  return response
 }
 
-/** Sends the bare domain to the visitor's language. */
-export function proxy(request: NextRequest) {
-  const response = NextResponse.redirect(new URL(`/${preferredLanguage(request)}`, request.url))
-  response.headers.set('Vary', 'Accept-Language, Cookie')
-  return response
+function answerTerminal(request: NextRequest, lang: string) {
+  const headers = new Headers(request.headers)
+  headers.set('accept', 'text/plain')
+  headers.set('accept-language', lang)
+  return NextResponse.rewrite(new URL('/api/cv', request.url), { request: { headers } })
 }
 
 export const config = { matcher: '/' }

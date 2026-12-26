@@ -1,4 +1,4 @@
-import { copy } from '@/data/copy'
+import { copy, techList } from '@/data/copy'
 import { formatNumericMonth } from '@/lib/dates'
 import type { ExperienceItem, Language } from '@/types'
 
@@ -21,7 +21,7 @@ export default function CvRole({ item, lang }: { item: ExperienceItem; lang: Lan
           <li key={text.en}>{text[lang]}</li>
         ))}
       </ul>
-      {item.tech.length > 0 && <p className="cv-tools">{item.tech.join(', ')}</p>}
+      {item.tech.length > 0 && <p className="cv-tools">{techList(item.tech, lang)}</p>}
     </article>
   )
 }

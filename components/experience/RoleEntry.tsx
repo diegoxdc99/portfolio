@@ -1,4 +1,4 @@
-import { copy } from '@/data/copy'
+import { copy, techList } from '@/data/copy'
 import { formatMonth, monthsCovered } from '@/lib/dates'
 import type { ExperienceItem, Language } from '@/types'
 import Rosette from './Rosette'
@@ -23,7 +23,7 @@ export default function RoleEntry({ role, lang, index }: { role: ExperienceItem;
             <li key={text.en}>{text[lang]}</li>
           ))}
         </ul>
-        {role.tech.length > 0 && <p className="role-tools">{role.tech.join(', ')}</p>}
+        {role.tech.length > 0 && <p className="role-tools">{techList(role.tech, lang)}</p>}
       </div>
       <Rosette id={role.id} months={monthsCovered([role])} label={t.months[lang]} variant={index} />
     </li>

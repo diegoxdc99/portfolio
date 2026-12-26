@@ -4,34 +4,31 @@ import type { BilingualText, Language } from '@/types'
 const text = {
   hint: { es: 'Mueve el mouse y haz clic donde quieras', en: 'Move the mouse and click anywhere' },
   hintTouch: { es: 'Toca la pared', en: 'Touch the wall' },
+  hintTilt: { es: 'Inclina el teléfono o toca la pared', en: 'Tilt your phone or touch the wall' },
   quick: { es: 'Versión rápida', en: 'Quick version' },
   full: { es: 'Versión interactiva', en: 'Interactive version' },
   rail: { es: 'Partes de la página', en: 'Parts of the page' },
-  chargeStop: { es: 'Un solo cobro', en: 'A single charge' },
-  chargeTitle: { es: 'Mi trabajo empieza cuando alguien toca Pagar', en: 'My work starts when someone taps Pay' },
-  chargeBody: {
-    es: 'Con una red lenta, un dedo impaciente repite el mismo cobro. Presiona varias veces: el servidor reconoce la compra y cobra una sola.',
-    en: 'On a slow network, an impatient finger repeats the same charge. Press several times: the server recognizes the purchase and charges once.',
-  },
-  pay: { es: 'Pagar $24.900', en: 'Pay $24.90' },
-  reset: { es: 'Nueva compra', en: 'New purchase' },
-  jobsTitle: { es: 'Diez años detrás de la pantalla', en: 'Ten years behind the screen' },
-  jobsBody: {
-    es: 'Recursos humanos, asistentes virtuales, analítica, billeteras y streaming. En todos construí la parte que no se ve.',
-    en: 'Human resources, virtual assistants, analytics, wallets and streaming. In all of them I built the part nobody sees.',
+  menu: { es: 'Menú', en: 'Menu' },
+  close: { es: 'Cerrar', en: 'Close' },
+  missing: {
+    es: 'Este navegador no puede dibujar la pared en 3D. La versión rápida tiene el mismo contenido.',
+    en: 'This browser cannot draw the 3D wall. The quick version has the same content.',
   },
   projectBody: {
-    es: 'Un proyecto personal: un canal que explica cómo funcionan las cosas de la casa. Mi propio software produce los videos, con sus voces, física, animación 3D, sonido y subtítulos.',
-    en: 'A personal project: a channel that explains how household things work. My own software produces the videos, with their voices, physics, 3D animation, sound and captions.',
+    es: 'Mi proyecto personal: un canal que explica cómo funcionan las cosas de la casa. Mi propio sistema, construido con ayuda de IA, arma los videos y los publica solo en varias redes, en español e inglés. Lo cuidan más de 3.000 pruebas automáticas.',
+    en: 'My personal project: a channel that explains how household things work. My own system, built with the help of AI, makes the videos and publishes them by itself on several networks, in Spanish and English. More than 3,000 automated tests look after it.',
   },
-  clipHelp: { es: 'Elige un video para verlo en la pared', en: 'Pick a video to play it on the wall' },
+  clipHelp: {
+    es: 'Elige un video. Al lado se levanta su sonido.',
+    en: 'Pick a video. Its sound rises next to it.',
+  },
   dosesBody: {
-    es: 'Una aplicación web de código abierto para organizar la toma de medicamentos. Reúne varios tratamientos en un solo horario, muestra primero la próxima dosis y exporta todo a PDF o al calendario. Los datos no salen del navegador.',
-    en: 'An open source web app to organize medication. It brings several treatments into one schedule, shows the next dose first and exports everything to PDF or to a calendar. The data never leaves the browser.',
+    es: 'Mi proyecto de código abierto: una aplicación web que junta varios tratamientos en un solo horario y muestra primero la próxima dosis. Los datos no salen del navegador.',
+    en: 'My open source project: a web app that brings several treatments into one schedule and shows the next dose first. The data never leaves the browser.',
   },
   dosesHelp: {
-    es: 'En la pared, una semana con una dosis cada 8 horas. Presiona una para marcarla.',
-    en: 'On the wall, a week with one dose every 8 hours. Press one to mark it.',
+    es: 'Una semana, una dosis cada 8 horas. Presiona una para marcarla.',
+    en: 'One week, one dose every 8 hours. Press one to mark it.',
   },
   stackTitle: { es: 'Más de diez años, en orden', en: 'More than ten years, in order' },
   stackBody: {
@@ -39,6 +36,9 @@ const text = {
     en: 'I started in 2016 with desktop applications and moved to cloud backends in 2018. The light bars are what I use today.',
   },
   okTitle: { es: 'Llegaste. Todo respondió bien.', en: 'You made it. Everything responded.' },
+  source: { es: 'Código de esta página', en: 'Code of this page' },
+  terminal: { es: 'Mi hoja de vida también responde en la terminal:', en: 'My CV also answers in the terminal:' },
+  copied: { es: 'Copiado', en: 'Copied' },
 } satisfies Record<string, BilingualText>
 
 export type JourneyCopy = Record<keyof typeof text, string>
@@ -47,8 +47,8 @@ export function journeyCopy(lang: Language): JourneyCopy {
   return Object.fromEntries(Object.entries(text).map(([key, value]) => [key, value[lang]])) as JourneyCopy
 }
 
-/** "3 intentos, 1 cobro" */
-export function chargeResult(attempts: number, lang: Language): string {
-  if (lang === 'es') return `${attempts} ${attempts === 1 ? 'intento' : 'intentos'}, ${attempts ? '1 cobro' : 'sin cobros'}`
-  return `${attempts} ${attempts === 1 ? 'attempt' : 'attempts'}, ${attempts ? '1 charge' : 'no charges'}`
+/** Real time between the request of this visit and the first byte of its answer. */
+export function responseTime(milliseconds: number, lang: Language): string {
+  const time = Math.max(1, Math.round(milliseconds))
+  return lang === 'es' ? `El servidor respondió tu visita en ${time} ms.` : `The server answered your visit in ${time} ms.`
 }
