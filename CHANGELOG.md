@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/diegoxdc99/portfolio/compare/v1.7.0...v1.8.0) (2026-12-26)
+
+### Features
+
+* rebuild the wall on the gpu and add a cv for programs ([#13](https://github.com/diegoxdc99/portfolio/issues/13)) ([62f8db0](https://github.com/diegoxdc99/portfolio/commit/62f8db0c6be99708a31311134480f4fcc8bbf84c))
+
 ## [1.7.0](https://github.com/diegoxdc99/portfolio/compare/v1.6.0...v1.7.0) (2026-12-25)
 
 ### Features
